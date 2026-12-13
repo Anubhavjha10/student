@@ -2,26 +2,43 @@
 
 import React, { Suspense, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
-  ArrowLeft,
   ArrowRight,
   Award,
+  BookOpen,
   CheckCircle2,
   Eye,
   EyeOff,
-  Sparkles,
+  Lock,
+  Mail,
+  Phone,
+  User,
 } from "lucide-react";
 import { usePlatform } from "@/lib/context/PlatformContext";
-import type { StreamType } from "@/lib/types/platform";
-import { mainSiteHref } from "@/lib/config/portal-config";
+import AuthPageShell, {
+  type AuthBenefitItem,
+} from "@/components/auth/AuthPageShell";
 
-const STREAM_OPTIONS: { value: StreamType; label: string }[] = [
-  { value: "Engineering", label: "Engineering" },
-  { value: "Medical", label: "Medical" },
-  { value: "Both", label: "Both (PCMB)" },
-  { value: "Technical Certifications", label: "Technical" },
+const SIGNUP_BENEFITS: AuthBenefitItem[] = [
+  {
+    icon: (
+      <CheckCircle2 className="w-4 h-4 xl:w-[18px] xl:h-[18px] text-emerald-400 shrink-0" />
+    ),
+    text: "Access Engineering & Medical mock tests.",
+  },
+  {
+    icon: (
+      <BookOpen className="w-4 h-4 xl:w-[18px] xl:h-[18px] text-sky-400 shrink-0" />
+    ),
+    text: "Track scores, results and learning progress.",
+  },
+  {
+    icon: (
+      <Award className="w-4 h-4 xl:w-[18px] xl:h-[18px] text-[#FACC15] shrink-0" />
+    ),
+    text: "Manage courses, purchases and admission updates.",
+  },
 ];
 
 function SignupPageInner() {
@@ -38,14 +55,16 @@ function SignupPageInner() {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [mobile, setMobile] = useState("");
-  const [whatsapp, setWhatsapp] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [interestedStream, setInterestedStream] =
-    useState<StreamType>("Engineering");
   const [acceptTerms, setAcceptTerms] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState("");
+
+  const loginHref = redirectParam
+    ? `/login?redirect=${encodeURIComponent(safeRedirect)}`
+    : "/login";
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -56,12 +75,8 @@ function SignupPageInner() {
       mobile.replace(/\D/g, "").length < 10
     ) {
       setError(
-        "Please enter full name, valid email, and 10-digit mobile number."
+        "Please enter full name, valid email address, and 10-digit mobile number."
       );
-      return;
-    }
-    if (whatsapp.replace(/\D/g, "").length < 10) {
-      setError("Please enter a valid 10-digit WhatsApp number.");
       return;
     }
     if (password.length < 6) {
@@ -86,9 +101,9 @@ function SignupPageInner() {
         fullName: fullName.trim(),
         email: email.trim(),
         mobile: mobile.trim(),
-        whatsapp: whatsapp.trim(),
+        whatsapp: mobile.trim(),
         password,
-        interestedStream,
+        interestedStream: "Engineering",
       });
       router.push(safeRedirect);
     } catch (err) {
@@ -102,315 +117,235 @@ function SignupPageInner() {
     }
   };
 
-  return (
-    <div className="h-screen w-screen overflow-hidden flex bg-[#F5F8FD] text-[#0B1C39]">
-      {/* Left Brand Showcase (Desktop) */}
-      <aside className="hidden lg:flex lg:w-[40%] h-full bg-[#041F2F] text-white p-10 flex-col justify-between relative overflow-hidden shrink-0">
+  const renderCard = ({ compact }: { compact: boolean }) => (
+    <div
+      className={`w-full bg-white text-[#0B1C39] ${
+        compact
+          ? "rounded-[22px] p-5 sm:p-6 space-y-3.5 shadow-[0_20px_50px_rgba(2,8,23,0.55)]"
+          : "rounded-[28px] p-6 xl:p-7 space-y-4 shadow-[0_28px_80px_rgba(2,8,23,0.58)]"
+      }`}
+    >
+      <div>
+        <span
+          className={`inline-block font-extrabold uppercase tracking-wider text-[#0D5EF4] bg-[#EBF3FF] rounded-full ${
+            compact ? "text-[10px] px-2.5 py-1" : "text-[11px] px-3 py-1"
+          }`}
+        >
+          Student Registration
+        </span>
+        <h2
+          className={`font-extrabold text-[#0B1C39] tracking-tight ${
+            compact ? "mt-2 text-[22px]" : "mt-2.5 text-[26px]"
+          }`}
+        >
+          Create Your Account
+        </h2>
+        <p
+          className={`text-[#5C6B7F] ${
+            compact ? "mt-0.5 text-xs" : "mt-0.5 text-[13px]"
+          }`}
+        >
+          Join DualEdge Careers and start preparing for your future.
+        </p>
+      </div>
+
+      {error && (
         <div
-          aria-hidden="true"
-          className="absolute -right-24 -top-24 w-72 h-72 rounded-full bg-[#0D5EF4]/20 blur-3xl pointer-events-none"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute -left-24 -bottom-24 w-72 h-72 rounded-full bg-emerald-400/10 blur-3xl pointer-events-none"
-        />
-
-        <div className="relative z-10 flex items-center justify-between gap-4">
-          <a
-            href={mainSiteHref("/")}
-            className="inline-flex items-center gap-2.5 bg-white rounded-xl px-3 py-1.5 shadow-sm"
-          >
-            <div className="relative w-8 h-8 shrink-0">
-              <Image
-                src="/DEC-logo.png"
-                alt="DualEdge Careers Logo"
-                fill
-                sizes="32px"
-                className="object-contain"
-              />
-            </div>
-            <div className="leading-tight">
-              <div className="text-xs font-extrabold text-[#0B1C39]">
-                DualEdge Careers
-              </div>
-              <div className="text-[10px] font-bold text-[#0D5EF4]">
-                Student Registration
-              </div>
-            </div>
-          </a>
-
-          <a
-            href={mainSiteHref("/")}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-300 hover:text-white transition-colors"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Back to Website</span>
-          </a>
+          role="alert"
+          className="rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-semibold text-rose-700"
+        >
+          {error}
         </div>
+      )}
 
-        <div className="relative z-10 space-y-5 max-w-md">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold tracking-wider uppercase text-blue-200">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Free Student Account</span>
-          </div>
-
-          <h1 className="text-3xl font-extrabold leading-tight tracking-tight">
-            Create your account in under 60 seconds.
-          </h1>
-
-          <p className="text-sm text-slate-300 leading-relaxed">
-            Unlock free diagnostic tests, purchase mock test series, save your scorecards, and track admission applications effortlessly.
-          </p>
-
-          <div className="space-y-2.5 pt-2 text-xs sm:text-sm text-slate-200">
-            <div className="flex items-center gap-2.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-              <span>Instant access to free &amp; purchased mock tests</span>
-            </div>
-            <div className="flex items-center gap-2.5">
-              <Award className="w-4 h-4 text-amber-300 shrink-0" />
-              <span>Saved exam history, accuracy &amp; detailed solutions</span>
-            </div>
+      <form
+        onSubmit={handleSubmit}
+        className={compact ? "space-y-3" : "space-y-3.5"}
+        noValidate
+      >
+        {/* Full Name */}
+        <div>
+          <label className="block text-xs font-bold text-[#0B1C39] mb-1">
+            Full Name
+          </label>
+          <div className="relative">
+            <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              autoComplete="name"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              placeholder="Enter your full name"
+              className="w-full rounded-xl bg-[#F3F6FA] border border-slate-200 pl-10 pr-4 py-2.5 text-sm text-[#0B1C39] placeholder:text-slate-400 focus:bg-white focus:border-[#0D5EF4] focus:outline-none transition-colors"
+            />
           </div>
         </div>
 
-        <div className="relative z-10 text-xs text-slate-400">
-          Already registered?{" "}
-          <Link
-            href={
-              redirectParam
-                ? `/login?redirect=${encodeURIComponent(safeRedirect)}`
-                : "/login"
-            }
-            className="text-white font-bold hover:underline"
-          >
-            Sign in here →
-          </Link>
-        </div>
-      </aside>
-
-      {/* Right Compact Form Panel (Fits 100vh on desktop without scrolling) */}
-      <main className="flex-1 h-full flex flex-col justify-center items-center p-3 sm:p-6 overflow-y-auto clean-scrollbar">
-        {/* Mobile Top Bar */}
-        <div className="w-full max-w-lg flex items-center justify-between mb-3 lg:hidden">
-          <a href={mainSiteHref("/")} className="inline-flex items-center gap-2">
-            <div className="relative w-8 h-8 rounded-lg border border-slate-200 bg-white overflow-hidden">
-              <Image
-                src="/DEC-logo.png"
-                alt="DualEdge Careers Logo"
-                fill
-                sizes="32px"
-                className="object-contain"
-              />
-            </div>
-            <span className="text-sm font-bold text-[#0B1C39]">
-              DualEdge Careers
-            </span>
-          </a>
-          <a
-            href={mainSiteHref("/")}
-            className="inline-flex items-center gap-1 text-xs font-bold text-[#0D5EF4] hover:underline"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Home</span>
-          </a>
-        </div>
-
-        <div className="w-full max-w-lg bg-white rounded-3xl border border-slate-200/90 shadow-[0_18px_48px_rgba(11,28,57,0.08)] p-5 sm:p-7 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="text-xl sm:text-2xl font-extrabold text-[#0B1C39]">
-                Create Student Account
-              </h2>
-              <p className="text-xs text-[#5C6B7F]">
-                Fill in your details to access mock tests, courses &amp; admissions.
-              </p>
-            </div>
-            <span className="text-[11px] font-bold text-[#0D5EF4] bg-[#EFF7FF] px-2.5 py-1 rounded-full">
-              Student Signup
-            </span>
-          </div>
-
-          {error && (
-            <div
-              role="alert"
-              className="rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-700"
-            >
-              {error}
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="space-y-3" noValidate>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-bold text-[#0B1C39] mb-1">
-                  Full Name <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Student full name"
-                  className="w-full rounded-xl bg-[#F3F6FA] border border-slate-200 px-3.5 py-2 text-sm text-[#0B1C39] focus:bg-white focus:border-[#0D5EF4] focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-[#0B1C39] mb-1">
-                  Email Address <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="student@example.com"
-                  className="w-full rounded-xl bg-[#F3F6FA] border border-slate-200 px-3.5 py-2 text-sm text-[#0B1C39] focus:bg-white focus:border-[#0D5EF4] focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-[#0B1C39] mb-1">
-                  Mobile Number <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  type="tel"
-                  value={mobile}
-                  onChange={(e) => setMobile(e.target.value)}
-                  placeholder="10-digit mobile"
-                  className="w-full rounded-xl bg-[#F3F6FA] border border-slate-200 px-3.5 py-2 text-sm text-[#0B1C39] focus:bg-white focus:border-[#0D5EF4] focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label className="block text-xs font-bold text-[#0B1C39]">
-                    WhatsApp Number <span className="text-rose-500">*</span>
-                  </label>
-                  {mobile.trim() && whatsapp !== mobile && (
-                    <button
-                      type="button"
-                      onClick={() => setWhatsapp(mobile)}
-                      className="text-[10px] font-bold text-[#0D5EF4] hover:underline"
-                    >
-                      Same as mobile
-                    </button>
-                  )}
-                </div>
-                <input
-                  type="tel"
-                  value={whatsapp}
-                  onChange={(e) => setWhatsapp(e.target.value)}
-                  placeholder="10-digit WhatsApp"
-                  className="w-full rounded-xl bg-[#F3F6FA] border border-slate-200 px-3.5 py-2 text-sm text-[#0B1C39] focus:bg-white focus:border-[#0D5EF4] focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-[#0B1C39] mb-1">
-                  Password <span className="text-rose-500">*</span>
-                </label>
-                <div className="relative">
-                  <input
-                    type={showPassword ? "text" : "password"}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Min. 6 chars"
-                    className="w-full rounded-xl bg-[#F3F6FA] border border-slate-200 px-3.5 pr-9 py-2 text-sm text-[#0B1C39] focus:bg-white focus:border-[#0D5EF4] focus:outline-none"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    aria-label={showPassword ? "Hide password" : "Show password"}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#0B1C39]"
-                  >
-                    {showPassword ? (
-                      <EyeOff className="w-4 h-4" />
-                    ) : (
-                      <Eye className="w-4 h-4" />
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-[#0B1C39] mb-1">
-                  Confirm Password <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  type={showPassword ? "text" : "password"}
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="Re-enter password"
-                  className="w-full rounded-xl bg-[#F3F6FA] border border-slate-200 px-3.5 py-2 text-sm text-[#0B1C39] focus:bg-white focus:border-[#0D5EF4] focus:outline-none"
-                />
-              </div>
-            </div>
-
-            <div>
-              <span className="block text-xs font-bold text-[#0B1C39] mb-1.5">
-                Interested Stream <span className="text-rose-500">*</span>
-              </span>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                {STREAM_OPTIONS.map((stream) => {
-                  const selected = interestedStream === stream.value;
-                  return (
-                    <button
-                      key={stream.value}
-                      type="button"
-                      onClick={() => setInterestedStream(stream.value)}
-                      className={`px-2.5 py-2 rounded-xl border text-xs font-bold transition-all text-center truncate ${
-                        selected
-                          ? "bg-[#0D5EF4] border-[#0D5EF4] text-white shadow-xs"
-                          : "bg-[#F3F6FA] border-slate-200 text-[#0B1C39] hover:border-[#0D5EF4]"
-                      }`}
-                    >
-                      {stream.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <label className="flex items-start gap-2 pt-0.5 text-[11px] sm:text-xs text-[#5C6B7F] cursor-pointer">
-              <input
-                type="checkbox"
-                checked={acceptTerms}
-                onChange={(e) => setAcceptTerms(e.target.checked)}
-                className="mt-0.5 w-3.5 h-3.5 accent-[#0D5EF4] shrink-0"
-              />
-              <span>
-                I agree to the DualEdge Careers Terms &amp; Conditions and consent to receive exam &amp; admission updates.
-              </span>
+        {/* Email & Mobile Number */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label className="block text-xs font-bold text-[#0B1C39] mb-1">
+              Email Address
             </label>
+            <div className="relative">
+              <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="student@example.com"
+                className="w-full rounded-xl bg-[#F3F6FA] border border-slate-200 pl-10 pr-3 py-2.5 text-sm text-[#0B1C39] placeholder:text-slate-400 focus:bg-white focus:border-[#0D5EF4] focus:outline-none transition-colors"
+              />
+            </div>
+          </div>
 
-            <button
-              type="submit"
-              disabled={submitting}
-              className="w-full flex items-center justify-center gap-2 bg-[#0D5EF4] hover:bg-[#0A4BD0] disabled:opacity-60 text-white text-sm font-bold py-3 rounded-xl shadow-md shadow-[#0D5EF4]/20 transition-all"
-            >
-              <span>
-                {submitting ? "Creating Account..." : "Create Student Account"}
-              </span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </form>
-
-          <div className="pt-3 border-t border-slate-100 text-center text-xs sm:text-sm text-[#5C6B7F]">
-            Already have an account?{" "}
-            <Link
-              href={
-                redirectParam
-                  ? `/login?redirect=${encodeURIComponent(safeRedirect)}`
-                  : "/login"
-              }
-              className="font-bold text-[#0D5EF4] hover:underline"
-            >
-              Sign In
-            </Link>
+          <div>
+            <label className="block text-xs font-bold text-[#0B1C39] mb-1">
+              Mobile Number
+            </label>
+            <div className="relative">
+              <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="tel"
+                autoComplete="tel"
+                value={mobile}
+                onChange={(e) => setMobile(e.target.value)}
+                placeholder="10-digit mobile"
+                className="w-full rounded-xl bg-[#F3F6FA] border border-slate-200 pl-10 pr-3 py-2.5 text-sm text-[#0B1C39] placeholder:text-slate-400 focus:bg-white focus:border-[#0D5EF4] focus:outline-none transition-colors"
+              />
+            </div>
           </div>
         </div>
-      </main>
+
+        {/* Password & Confirm Password */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label className="block text-xs font-bold text-[#0B1C39] mb-1">
+              Password
+            </label>
+            <div className="relative">
+              <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type={showPassword ? "text" : "password"}
+                autoComplete="new-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Min. 6 characters"
+                className="w-full rounded-xl bg-[#F3F6FA] border border-slate-200 pl-10 pr-10 py-2.5 text-sm text-[#0B1C39] placeholder:text-slate-400 focus:bg-white focus:border-[#0D5EF4] focus:outline-none transition-colors"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#0B1C39] p-1"
+              >
+                {showPassword ? (
+                  <EyeOff className="w-4 h-4" />
+                ) : (
+                  <Eye className="w-4 h-4" />
+                )}
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-[#0B1C39] mb-1">
+              Confirm Password
+            </label>
+            <div className="relative">
+              <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type={showConfirmPassword ? "text" : "password"}
+                autoComplete="new-password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="Re-enter password"
+                className="w-full rounded-xl bg-[#F3F6FA] border border-slate-200 pl-10 pr-10 py-2.5 text-sm text-[#0B1C39] placeholder:text-slate-400 focus:bg-white focus:border-[#0D5EF4] focus:outline-none transition-colors"
+              />
+              <button
+                type="button"
+                onClick={() => setShowConfirmPassword((prev) => !prev)}
+                aria-label={
+                  showConfirmPassword
+                    ? "Hide confirm password"
+                    : "Show confirm password"
+                }
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#0B1C39] p-1"
+              >
+                {showConfirmPassword ? (
+                  <EyeOff className="w-4 h-4" />
+                ) : (
+                  <Eye className="w-4 h-4" />
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Terms & Conditions Acceptance */}
+        <label className="flex items-start gap-2 pt-0.5 text-[11px] sm:text-xs text-[#5C6B7F] cursor-pointer">
+          <input
+            type="checkbox"
+            checked={acceptTerms}
+            onChange={(e) => setAcceptTerms(e.target.checked)}
+            className="mt-0.5 h-3.5 w-3.5 accent-[#0D5EF4] rounded shrink-0"
+          />
+          <span>
+            I agree to the DualEdge Careers Terms &amp; Conditions and consent
+            to receive exam &amp; admission updates.
+          </span>
+        </label>
+
+        <button
+          type="submit"
+          disabled={submitting}
+          className={`w-full flex items-center justify-center gap-2 bg-[#0B57F0] hover:bg-[#0947C8] disabled:opacity-60 text-white text-sm font-bold rounded-xl shadow-[0_10px_24px_rgba(11,87,240,0.3)] transition-all ${
+            compact ? "py-3" : "py-3.5"
+          }`}
+        >
+          <span>
+            {submitting ? "Creating Account..." : "Create Student Account"}
+          </span>
+          <ArrowRight className="w-4 h-4" />
+        </button>
+      </form>
+
+      <div
+        className={`border-t border-slate-100 text-center text-[#5C6B7F] ${
+          compact ? "pt-3 text-xs" : "pt-3.5 text-xs sm:text-[13px]"
+        }`}
+      >
+        Already have an account?{" "}
+        <Link
+          href={loginHref}
+          className="font-bold text-[#0D5EF4] hover:underline"
+        >
+          Login
+        </Link>
+      </div>
     </div>
+  );
+
+  return (
+    <AuthPageShell
+      testIdPrefix="signup"
+      heading={
+        <>
+          Start Your Journey With{" "}
+          <span className="text-[#FACC15]">DualEdge Careers.</span>
+        </>
+      }
+      supportingText="Create your student account to access Engineering & Medical mock tests, track your performance, explore courses and manage your admission journey."
+      benefits={SIGNUP_BENEFITS}
+      renderCard={renderCard}
+      loginHref={loginHref}
+      signupHref={
+        redirectParam
+          ? `/signup?redirect=${encodeURIComponent(safeRedirect)}`
+          : "/signup"
+      }
+    />
   );
 }
 
@@ -418,7 +353,7 @@ export default function SignupPage() {
   return (
     <Suspense
       fallback={
-        <div className="h-screen w-screen flex items-center justify-center bg-[#F5F8FD] text-sm font-semibold text-[#5C6B7F]">
+        <div className="h-screen w-screen flex items-center justify-center bg-[#020C1E] text-sm font-semibold text-slate-300">
           Loading registration...
         </div>
       }
