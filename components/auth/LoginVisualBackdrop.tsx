@@ -151,23 +151,23 @@ export function DesktopEducationalBackdrop() {
         </svg>
 
         {/* Big Floating Question Mark ? */}
-        <div className="hidden lg:block absolute left-[41%] top-[10%] text-[#58A6FF]/75 text-6xl xl:text-7xl font-bold leading-none drop-shadow-[0_0_20px_rgba(56,189,248,0.4)]">
+        <div className="hidden lg:block absolute left-[43.5%] top-[9%] text-[#58A6FF]/75 text-6xl xl:text-7xl font-bold leading-none drop-shadow-[0_0_20px_rgba(56,189,248,0.4)]">
           ?
         </div>
 
         {/* x² Symbol */}
-        <div className="hidden xl:block absolute left-[49%] top-[12%] text-[#93C5FD]/80 text-2xl font-semibold tracking-tight drop-shadow-[0_0_12px_rgba(96,165,250,0.4)]">
+        <div className="hidden xl:block absolute left-[51%] top-[12%] text-[#93C5FD]/80 text-2xl font-semibold tracking-tight drop-shadow-[0_0_12px_rgba(96,165,250,0.4)]">
           x<sup className="text-sm">2</sup>
         </div>
 
-        {/* OMR / Multiple-Choice Test Card (Tilted, Center) */}
-        <div className="hidden xl:block absolute left-[38%] top-[28%] -rotate-6 w-36 rounded-2xl border border-sky-200/35 bg-gradient-to-br from-[#DCEBFF]/90 via-[#BFD7FF]/85 to-[#8EB8FA]/80 p-3.5 shadow-[0_18px_45px_rgba(2,12,32,0.55),0_0_28px_rgba(56,189,248,0.22)]">
-          <div className="space-y-2.5">
+        {/* OMR / Multiple-Choice Test Card (Tilted, Center Lane) */}
+        <div className="hidden xl:block absolute left-[42.5%] 2xl:left-[40%] top-[26%] -rotate-6 w-32 2xl:w-36 rounded-2xl border border-sky-200/35 bg-gradient-to-br from-[#DCEBFF]/90 via-[#BFD7FF]/85 to-[#8EB8FA]/80 p-3 2xl:p-3.5 shadow-[0_18px_45px_rgba(2,12,32,0.55),0_0_28px_rgba(56,189,248,0.22)]">
+          <div className="space-y-2 2xl:space-y-2.5">
             {[
-              { letter: "A", active: true, barW: "w-14" },
-              { letter: "B", active: false, barW: "w-16" },
-              { letter: "C", active: false, barW: "w-12" },
-              { letter: "D", active: false, barW: "w-15" },
+              { letter: "A", active: true, barW: "w-12 2xl:w-14" },
+              { letter: "B", active: false, barW: "w-14 2xl:w-16" },
+              { letter: "C", active: false, barW: "w-10 2xl:w-12" },
+              { letter: "D", active: false, barW: "w-13 2xl:w-15" },
             ].map((row) => (
               <div key={row.letter} className="flex items-center gap-2.5">
                 <div
@@ -190,7 +190,7 @@ export function DesktopEducationalBackdrop() {
         </div>
 
         {/* Plus + Symbol */}
-        <div className="hidden xl:block absolute left-[38%] top-[55%] text-[#60A5FA]/80 text-4xl font-semibold drop-shadow-[0_0_14px_rgba(56,189,248,0.45)]">
+        <div className="hidden xl:block absolute left-[41%] top-[53%] text-[#60A5FA]/80 text-4xl font-semibold drop-shadow-[0_0_14px_rgba(56,189,248,0.45)]">
           +
         </div>
 
@@ -198,7 +198,7 @@ export function DesktopEducationalBackdrop() {
         <svg
           viewBox="0 0 120 140"
           fill="none"
-          className="hidden xl:block absolute left-[43.5%] top-[50%] w-24 h-28 drop-shadow-[0_14px_24px_rgba(2,8,23,0.6)]"
+          className="hidden xl:block absolute left-[46%] top-[49%] w-22 2xl:w-24 h-26 2xl:h-28 drop-shadow-[0_14px_24px_rgba(2,8,23,0.6)]"
         >
           <g transform="rotate(28 60 70)">
             {/* Eraser */}
@@ -219,7 +219,7 @@ export function DesktopEducationalBackdrop() {
         <svg
           viewBox="0 0 92 114"
           fill="none"
-          className="hidden xl:block absolute left-[45.5%] top-[68%] w-20 h-24 rotate-[16deg] drop-shadow-[0_16px_28px_rgba(2,10,28,0.65)]"
+          className="hidden xl:block absolute left-[47.5%] top-[67%] w-18 2xl:w-20 h-22 2xl:h-24 rotate-[16deg] drop-shadow-[0_16px_28px_rgba(2,10,28,0.65)]"
         >
           <rect x="6" y="6" width="80" height="102" rx="12" fill="#1D4ED8" stroke="#60A5FA" strokeWidth="1.8" />
           <rect x="14" y="15" width="64" height="22" rx="5" fill="#0F172A" stroke="#38BDF8" strokeOpacity="0.45" strokeWidth="1" />
@@ -356,28 +356,28 @@ export function MobileEducationalBackdrop() {
         />
       </svg>
 
-      {/* Subtle floating math & educational graphics framing the top mobile banner */}
-      <div className="absolute left-5 top-[78px] text-[#60A5FA]/70 text-5xl font-bold leading-none drop-shadow-[0_0_16px_rgba(56,189,248,0.45)]">
+      {/* Subtle floating math & educational graphics framing the top mobile banner (above the text stack) */}
+      <div className="absolute left-6 top-[64px] text-[#60A5FA]/75 text-4xl font-bold leading-none drop-shadow-[0_0_16px_rgba(56,189,248,0.45)]">
         ?
       </div>
-      <div className="absolute left-5 top-[156px] text-[#38BDF8]/65 text-2xl font-semibold">
+      <div className="absolute left-4 top-[116px] text-[#38BDF8]/65 text-xl font-semibold">
         +
       </div>
-      <div className="absolute left-28 top-[76px] text-[#93C5FD]/55 text-base font-semibold">
+      <div className="absolute left-24 top-[66px] text-[#93C5FD]/55 text-sm font-semibold">
         √x
       </div>
-      <div className="absolute right-16 top-[70px] text-[#93C5FD]/55 text-sm font-semibold">
+      <div className="absolute right-28 top-[64px] text-[#93C5FD]/55 text-xs font-semibold">
         x<sup>2</sup>
       </div>
-      <div className="absolute right-24 top-[146px] text-[#60A5FA]/50 text-lg font-serif font-bold">
+      <div className="absolute right-14 top-[118px] text-[#60A5FA]/45 text-base font-serif font-bold">
         π
       </div>
 
-      {/* Glowing Open Book (Top Right of Mobile Header Zone) */}
+      {/* Glowing Open Book (Top Right of Mobile Atmospheric Strip) */}
       <svg
         viewBox="0 0 140 90"
         fill="none"
-        className="absolute right-3 top-[74px] w-24 h-16 opacity-90 drop-shadow-[0_10px_22px_rgba(56,189,248,0.3)]"
+        className="absolute right-4 top-[60px] w-20 h-14 opacity-90 drop-shadow-[0_10px_22px_rgba(56,189,248,0.3)]"
       >
         <path d="M 10 42 L 68 24 L 130 42 L 72 78 Z" fill="#1E3A8A" stroke="#60A5FA" strokeOpacity="0.4" strokeWidth="1.2" />
         <path d="M 14 38 Q 42 22 69 29 L 69 68 Q 42 58 14 64 Z" fill="#DCEBFF" />
@@ -385,11 +385,11 @@ export function MobileEducationalBackdrop() {
         <line x1="70" y1="29" x2="70" y2="70" stroke="#1D4ED8" strokeOpacity="0.4" strokeWidth="1.5" />
       </svg>
 
-      {/* Small Calculator Illustration (Right edge) */}
+      {/* Small Calculator Illustration (Far right edge, tucked clear of centered text) */}
       <svg
         viewBox="0 0 64 80"
         fill="none"
-        className="absolute right-2 top-[138px] w-11 h-14 rotate-12 opacity-80 drop-shadow-[0_8px_18px_rgba(2,10,28,0.6)]"
+        className="absolute -right-1 top-[104px] w-10 h-12 rotate-12 opacity-75 drop-shadow-[0_8px_18px_rgba(2,10,28,0.6)]"
       >
         <rect x="4" y="4" width="56" height="72" rx="9" fill="#1D4ED8" stroke="#60A5FA" strokeWidth="1.4" />
         <rect x="10" y="10" width="44" height="15" rx="4" fill="#0F172A" />

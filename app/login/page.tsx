@@ -305,18 +305,18 @@ function LoginPageInner() {
         {/* Desktop Split Content: Left (~45%) Editorial + Right (~55%) Login Card */}
         <main className="relative z-10 flex-1 w-full flex items-center px-8 xl:px-14">
           {/* Left Section (~45% width) */}
-          <section className="w-[45%] pr-4 xl:pr-8 flex flex-col justify-center">
+          <section className="w-[43%] xl:w-[44%] pr-4 xl:pr-8 flex flex-col justify-center">
             <div className="inline-flex self-start items-center rounded-full border border-white/25 bg-white/[0.06] px-4 py-1.5 text-[11px] font-bold tracking-[0.12em] uppercase text-slate-100">
               Zero Missed Opportunities
             </div>
 
-            <h1 className="mt-5 text-[2.05rem] xl:text-[2.65rem] font-extrabold leading-[1.14] tracking-tight text-white max-w-[490px]">
+            <h1 className="mt-5 text-[1.95rem] xl:text-[2.25rem] 2xl:text-[2.65rem] font-extrabold leading-[1.14] tracking-tight text-white max-w-[420px] 2xl:max-w-[490px]">
               Sign in to attempt{" "}
               <span className="text-[#FACC15]">mock tests</span> &amp; track your
               admissions.
             </h1>
 
-            <p className="mt-4 text-sm xl:text-[15px] text-slate-300 leading-relaxed max-w-[455px]">
+            <p className="mt-4 text-sm xl:text-[15px] text-slate-300 leading-relaxed max-w-[410px] 2xl:max-w-[455px]">
               Access your unlocked Engineering &amp; Medical test papers, instant
               scorecards, enrolled courses, and counseling milestones in one
               place.
@@ -339,7 +339,7 @@ function LoginPageInner() {
           </section>
 
           {/* Right Section (~55% width) */}
-          <section className="w-[55%] flex items-center justify-end xl:justify-center pl-8 xl:pl-24">
+          <section className="w-[57%] xl:w-[56%] flex items-center justify-end xl:justify-center pl-12 xl:pl-28 2xl:pl-24">
             <div className="w-full max-w-[420px] xl:max-w-[435px]">
               <LoginFormCard
                 identifier={identifier}
@@ -466,20 +466,20 @@ function LoginPageInner() {
         )}
 
         {/* Mobile Main Stacked Body */}
-        <main className="relative z-10 flex-1 w-full max-w-md mx-auto px-4 pt-5 pb-3 flex flex-col justify-center">
+        <main className="relative z-10 flex-1 w-full max-w-md mx-auto px-4 pt-16 pb-3 flex flex-col justify-center">
           {/* Mobile Introductory Content */}
-          <div className="text-center px-1 mb-5">
+          <div className="text-center px-3 mb-5">
             <span className="inline-flex items-center rounded-full border border-white/25 bg-white/[0.07] px-3.5 py-1 text-[10px] font-bold tracking-[0.12em] uppercase text-slate-100">
               Zero Missed Opportunities
             </span>
 
-            <h1 className="mt-3 text-[25px] sm:text-[28px] font-extrabold leading-[1.18] tracking-tight text-white">
+            <h1 className="mt-3 text-[24px] sm:text-[27px] font-extrabold leading-[1.18] tracking-tight text-white max-w-[300px] mx-auto">
               Sign in to attempt{" "}
               <span className="text-[#FACC15]">mock tests</span> &amp; track your
               admissions.
             </h1>
 
-            <p className="mt-2.5 text-xs sm:text-[13px] text-slate-200/90 leading-relaxed max-w-[340px] mx-auto">
+            <p className="mt-2.5 text-xs sm:text-[13px] text-slate-200/90 leading-relaxed max-w-[330px] mx-auto">
               Access your unlocked Engineering &amp; Medical test papers, instant
               scorecards, enrolled courses, and counseling milestones in one
               place.
