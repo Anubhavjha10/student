@@ -61,6 +61,50 @@
     transform: none !important;
     transition: none !important;
   }
+
+  .dec-splash-particle {
+    animation: none !important;
+    opacity: 0.2 !important;
+  }
+}
+
+/* Pre-hydration splash backdrop to prevent flash before React mounts SplashScreen */
+html[data-dec-splash="active"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 88% 72% at 50% 44%,
+    #081c38 0%,
+    #041124 56%,
+    #020813 100%
+  );
+}
+
+@keyframes decSplashFloat {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.85);
+  }
+  25% {
+    opacity: 0.42;
+  }
+  75% {
+    opacity: 0.28;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -28px, 0) scale(1.08);
+  }
+}
+
+.dec-splash-particle {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: decSplashFloat var(--dec-p-duration, 5s) ease-in-out
+    var(--dec-p-delay, 0s) infinite;
 }
 
 .clean-scrollbar {

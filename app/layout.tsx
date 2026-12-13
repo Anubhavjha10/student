@@ -29,13 +29,36 @@ export const metadata: Metadata = {
   ],
 };
 
+const SPLASH_PREPAINT_SCRIPT = `
+(function(){
+  try {
+    if (window.sessionStorage.getItem('dualedge_portal_splash_seen_v1') === '1') {
+      document.documentElement.dataset.decSplash = 'done';
+    } else {
+      document.documentElement.dataset.decSplash = 'active';
+      window.setTimeout(function(){
+        if (document.documentElement.dataset.decSplash === 'active') {
+          document.documentElement.dataset.decSplash = 'done';
+        }
+      }, 4500);
+    }
+  } catch (e) {
+    document.documentElement.dataset.decSplash = 'done';
+  }
+})();
+`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <link rel="preload" as="image" href="/DEC-logo.png" />
+        <script dangerouslySetInnerHTML={{ __html: SPLASH_PREPAINT_SCRIPT }} />
+      </head>
       <body className="min-h-screen flex flex-col bg-white text-[#0B1C39] antialiased">
         <noscript>
           <style>{`[data-sr-reveal]{opacity:1 !important;transform:none !important;}`}</style>
