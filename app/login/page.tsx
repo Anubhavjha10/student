@@ -210,10 +210,25 @@ function LoginPageInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirectParam = searchParams.get("redirect") ?? "";
-  const safeRedirect =
-    redirectParam.startsWith("/") && !redirectParam.startsWith("//")
-      ? redirectParam
-      : "";
+  const safeRedirect = (() => {
+    if (!redirectParam) return "";
+    if (redirectParam.startsWith("/") && !redirectParam.startsWith("//")) {
+      return redirectParam;
+    }
+    try {
+      const parsed = new URL(redirectParam);
+      if (
+        (parsed.protocol === "https:" || parsed.protocol === "http:") &&
+        (parsed.hostname === "dualedgecareers.com" ||
+          parsed.hostname === "students.dualedgecareers.com")
+      ) {
+        return parsed.toString();
+      }
+    } catch {
+      // Invalid URL
+    }
+    return "";
+  })();
   const { loginWithBackend } = usePlatform();
   const [submitting, setSubmitting] = useState(false);
 
@@ -239,7 +254,14 @@ function LoginPageInner() {
         rememberMe,
       });
       if (safeRedirect) {
-        router.push(safeRedirect);
+        if (
+          safeRedirect.startsWith("http://") ||
+          safeRedirect.startsWith("https://")
+        ) {
+          window.location.href = safeRedirect;
+        } else {
+          router.push(safeRedirect);
+        }
       } else if (backendRole === "STUDENT") {
         router.push("/student/dashboard");
       } else {

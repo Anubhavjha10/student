@@ -8,10 +8,45 @@ export interface StoredAuthSession {
 }
 
 const STORAGE_KEY = "dualedge_auth_session_v1";
+const SSO_COOKIE_NAME = "dualedge_access_token";
 export const AUTH_CHANGED_EVENT = "dualedge:auth-changed";
 
 function isBrowser(): boolean {
   return typeof window !== "undefined";
+}
+
+function setCrossSubdomainAuthCookie(
+  accessToken: string | null,
+  rememberMe = true
+): void {
+  if (!isBrowser()) return;
+
+  const hostname = window.location.hostname.toLowerCase();
+  const isDualEdgeDomain =
+    hostname === "dualedgecareers.com" ||
+    hostname.endsWith(".dualedgecareers.com");
+  const isHttps = window.location.protocol === "https:";
+
+  const parts: string[] = [
+    `${SSO_COOKIE_NAME}=${accessToken ? encodeURIComponent(accessToken) : ""}`,
+    "Path=/",
+    "SameSite=Lax",
+  ];
+
+  if (isDualEdgeDomain) {
+    parts.push("Domain=.dualedgecareers.com");
+  }
+  if (isHttps) {
+    parts.push("Secure");
+  }
+
+  if (!accessToken) {
+    parts.push("Max-Age=0");
+  } else if (rememberMe) {
+    parts.push(`Max-Age=${60 * 60 * 24 * 30}`);
+  }
+
+  document.cookie = parts.join("; ");
 }
 
 function notifyAuthChanged(): void {
@@ -57,6 +92,7 @@ export function saveAuthSession(session: StoredAuthSession): void {
     window.sessionStorage.setItem(STORAGE_KEY, serialized);
     window.localStorage.removeItem(STORAGE_KEY);
   }
+  setCrossSubdomainAuthCookie(session.accessToken, session.rememberMe);
   notifyAuthChanged();
 }
 
@@ -82,5 +118,6 @@ export function clearAuthSession(): void {
   if (!isBrowser()) return;
   window.localStorage.removeItem(STORAGE_KEY);
   window.sessionStorage.removeItem(STORAGE_KEY);
+  setCrossSubdomainAuthCookie(null);
   notifyAuthChanged();
 }
