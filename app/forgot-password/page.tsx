@@ -32,23 +32,28 @@ export default function ForgotPasswordPage() {
 
   const handleRequestReset = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!identifier.trim()) {
+    const trimmedEmail = identifier.trim();
+    if (!trimmedEmail) {
       setError("Please enter your registered email address.");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setError("Please enter a valid email address.");
       return;
     }
     setError("");
     setSubmitting(true);
     try {
-      const res = await forgotPasswordApi(identifier.trim());
+      const res = await forgotPasswordApi(trimmedEmail);
       if (res.resetToken) {
         setResetToken(res.resetToken);
+        const mins = Math.max(1, Math.round(res.expiresInSeconds / 60));
         setSuccessMessage(
-          `Reset token generated (expires in ${Math.round(res.expiresInSeconds / 60)} min): ${res.resetToken}`
+          `Your reset code is ready and filled in below (valid for ${mins} min). Choose your new password.`
         );
       } else {
         setSuccessMessage(
-          res.message ||
-            "Password reset instructions have been sent to your registered email address."
+          "If an account is registered with that email, we've sent a password reset code to your inbox. Please check your email (including spam) and enter the code below."
         );
       }
       setStep("reset");
@@ -66,7 +71,7 @@ export default function ForgotPasswordPage() {
   const handleResetPassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!resetToken.trim()) {
-      setError("Please enter your reset token.");
+      setError("Please enter the reset code sent to your email.");
       return;
     }
     if (newPassword.length < 6) {
@@ -126,9 +131,9 @@ export default function ForgotPasswordPage() {
           }`}
         >
           {step === "request"
-            ? "Enter your registered email address to receive password reset instructions."
+            ? "Enter your registered email address to receive a password reset code."
             : step === "reset"
-              ? "Enter your reset token and choose a new password."
+              ? "Enter the reset code and choose a new password."
               : "Your password has been updated securely."}
         </p>
       </div>
@@ -176,7 +181,7 @@ export default function ForgotPasswordPage() {
 
           <div>
             <label className="block text-xs font-bold text-[#0B1C39] mb-1.5">
-              Reset Token
+              Reset Code
             </label>
             <div className="relative">
               <KeyRound className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -184,7 +189,7 @@ export default function ForgotPasswordPage() {
                 type="text"
                 value={resetToken}
                 onChange={(e) => setResetToken(e.target.value)}
-                placeholder="Paste reset token"
+                placeholder="Enter reset code from email"
                 className={`w-full rounded-xl bg-[#F3F6FA] border border-slate-200 pl-10 pr-4 text-sm text-[#0B1C39] placeholder:text-slate-400 focus:bg-white focus:border-[#0D5EF4] focus:outline-none transition-colors ${
                   compact ? "py-2.5" : "py-2.5 xl:py-3"
                 }`}
@@ -349,7 +354,7 @@ export default function ForgotPasswordPage() {
           Forgot Your <span className="text-[#FACC15]">Password?</span>
         </>
       }
-      supportingText="Don't worry. Enter your registered email address or mobile number and follow the instructions to reset your password."
+      supportingText="Don't worry. Enter your registered email address and follow the steps to reset your password."
       renderCard={renderCard}
     />
   );
