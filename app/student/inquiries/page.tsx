@@ -10,6 +10,7 @@ import type { Inquiry } from "@/lib/types/platform";
 export default function StudentInquiriesPage() {
   const { inquiries, submitEnquiryToBackend } = usePlatform();
   const [submitError, setSubmitError] = useState("");
+  const [submitSuccess, setSubmitSuccess] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [selectedInquiry, setSelectedInquiry] = useState<Inquiry | null>(null);
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -36,6 +37,7 @@ export default function StudentInquiriesPage() {
       });
       setMessage("");
       setShowCreateModal(false);
+      setSubmitSuccess("Inquiry submitted! A confirmation email has been sent.");
     } catch (err) {
       setSubmitError(
         err instanceof Error ? err.message : "Failed to submit inquiry."
@@ -58,13 +60,25 @@ export default function StudentInquiriesPage() {
           </p>
           <button
             type="button"
-            onClick={() => setShowCreateModal(true)}
+            onClick={() => {
+              setSubmitSuccess("");
+              setShowCreateModal(true);
+            }}
             className="inline-flex items-center gap-2 bg-[#0D5EF4] hover:bg-[#0A4BD0] text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-full transition-colors"
           >
             <MessageSquarePlus className="w-4 h-4" />
             <span>New Admission Inquiry</span>
           </button>
         </div>
+
+        {submitSuccess && (
+          <div
+            role="status"
+            className="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-2.5 text-xs sm:text-sm font-medium text-emerald-800"
+          >
+            {submitSuccess}
+          </div>
+        )}
 
         {/* Desktop Table */}
         {inquiries.length === 0 ? (

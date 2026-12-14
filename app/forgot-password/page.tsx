@@ -53,7 +53,7 @@ export default function ForgotPasswordPage() {
         );
       } else {
         setSuccessMessage(
-          "If an account is registered with that email, we've sent a password reset code to your inbox. Please check your email (including spam) and enter the code below."
+          "Reset instructions sent to your email. Check your inbox or spam folder."
         );
       }
       setStep("reset");

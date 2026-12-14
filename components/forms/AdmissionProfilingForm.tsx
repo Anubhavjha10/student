@@ -493,7 +493,8 @@ export default function AdmissionProfilingForm({
           <strong className="text-[#0B1C39]">{formData.studentName}</strong>.
           Your multi-section admission profile for{" "}
           <strong className="text-[#0B1C39]">{formData.stream}</strong> has been
-          submitted to our counseling team for review.
+          submitted to our counseling team for review. A confirmation email has
+          been sent to your registered email.
         </p>
 
         <div className="mt-8 rounded-2xl bg-[#FAFCFF] border border-slate-200 p-5 text-left grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">

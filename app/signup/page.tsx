@@ -51,6 +51,7 @@ function SignupPageInner() {
       : "/student/dashboard";
   const { signupStudentWithBackend } = usePlatform();
   const [submitting, setSubmitting] = useState(false);
+  const [registered, setRegistered] = useState(false);
 
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -105,7 +106,10 @@ function SignupPageInner() {
         password,
         interestedStream: "Engineering",
       });
-      router.push(safeRedirect);
+      setRegistered(true);
+      setTimeout(() => {
+        router.push(safeRedirect);
+      }, 1500);
     } catch (err) {
       setError(
         err instanceof Error
@@ -155,6 +159,15 @@ function SignupPageInner() {
           className="rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-semibold text-rose-700"
         >
           {error}
+        </div>
+      )}
+
+      {registered && (
+        <div
+          role="status"
+          className="rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 text-xs font-semibold text-emerald-800"
+        >
+          Account created! A confirmation email has been sent to your inbox.
         </div>
       )}
 

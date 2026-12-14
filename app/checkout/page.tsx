@@ -317,10 +317,12 @@ export default function CheckoutPage() {
       });
 
       rzp.on("payment.failed", (failure) => {
-        setCheckoutError(
+        const reason =
           failure.error?.description ||
-            failure.error?.reason ||
-            "Payment failed in Razorpay checkout."
+          failure.error?.reason ||
+          "Payment failed in Razorpay checkout.";
+        setCheckoutError(
+          `${reason} A payment update has been sent to your email.`
         );
         setIsProcessing(false);
       });
@@ -360,7 +362,7 @@ export default function CheckoutPage() {
               <p className="mt-2 text-sm text-[#5C6B7F] leading-relaxed">
                 Your payment of{" "}
                 <strong>₹{createdOrder.totalAmount.toLocaleString("en-IN")}</strong>{" "}
-                has been confirmed.
+                has been confirmed. A receipt has been sent to your email.
               </p>
               {createdOrder.payment.razorpayPaymentId && (
                 <div className="mt-4 inline-block text-left rounded-xl bg-[#FAFCFF] border border-slate-200 px-4 py-3 text-xs text-[#5C6B7F] space-y-1">
