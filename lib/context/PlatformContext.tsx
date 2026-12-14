@@ -31,7 +31,6 @@ import { gradeTestSubmission } from "@/lib/services/backend-adapters";
 import {
   AUTH_CHANGED_EVENT,
   clearAuthSession,
-  getRefreshToken,
   getStoredAuthSession,
   saveAuthSession,
 } from "@/lib/services/auth-storage";
@@ -596,7 +595,6 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
     const mappedUser = mapBackendUserToFrontend(authRes.user);
     saveAuthSession({
       accessToken: authRes.accessToken,
-      refreshToken: authRes.refreshToken,
       user: mappedUser,
       rememberMe,
     });
@@ -626,7 +624,6 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
       };
       saveAuthSession({
         accessToken: authRes.accessToken,
-        refreshToken: authRes.refreshToken,
         user: mappedUser,
         rememberMe: true,
       });
@@ -636,10 +633,7 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
     };
 
   const logout = () => {
-    const refreshToken = getRefreshToken();
-    if (refreshToken) {
-      void logoutApi(refreshToken).catch(() => {});
-    }
+    void logoutApi().catch(() => {});
     clearAuthSession();
     setCurrentUser(null);
     setBackendStudentProfile(null);

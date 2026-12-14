@@ -1,5 +1,5 @@
 import { apiRequest, apiV1Request } from "@/lib/services/api-client";
-import { updateStoredTokens } from "@/lib/services/auth-storage";
+import { getStoredAuthSession, saveAuthSession } from "@/lib/services/auth-storage";
 import type { ApplicationStatus, Inquiry, StreamType, User } from "@/lib/types/platform";
 
 export type BackendEnquiryType =
@@ -243,7 +243,7 @@ export interface BackendUserResponse {
 
 export interface BackendAuthResponse {
   accessToken: string;
-  refreshToken: string;
+  refreshToken?: string;
   tokenType: string;
   expiresInSeconds: number;
   user: BackendUserResponse;
@@ -302,10 +302,10 @@ export async function loginApi(
   });
 }
 
-export async function logoutApi(refreshToken: string | null): Promise<void> {
+export async function logoutApi(): Promise<void> {
   await apiV1Request<null>("/api/v1/auth/logout", {
     method: "POST",
-    body: JSON.stringify(refreshToken ? { refreshToken } : {}),
+    body: JSON.stringify({}),
     skipAuth: true,
     skipRefresh: true,
   });
@@ -950,10 +950,11 @@ export async function changePasswordApi(payload: {
     method: "POST",
     body: JSON.stringify(payload),
   });
-  updateStoredTokens({
+  const existing = getStoredAuthSession();
+  saveAuthSession({
     accessToken: res.accessToken,
-    refreshToken: res.refreshToken,
     user: mapBackendUserToFrontend(res.user),
+    rememberMe: existing?.rememberMe ?? true,
   });
   return res;
 }

@@ -2,7 +2,6 @@ import type { User } from "@/lib/types/platform";
 
 export interface StoredAuthSession {
   accessToken: string;
-  refreshToken: string;
   user: User;
   rememberMe: boolean;
 }
@@ -65,7 +64,7 @@ export function getStoredAuthSession(): StoredAuthSession | null {
 
   try {
     const parsed = JSON.parse(raw) as StoredAuthSession;
-    if (!parsed?.accessToken || !parsed?.refreshToken || !parsed?.user) {
+    if (!parsed?.accessToken || !parsed?.user) {
       return null;
     }
     return parsed;
@@ -76,10 +75,6 @@ export function getStoredAuthSession(): StoredAuthSession | null {
 
 export function getAccessToken(): string | null {
   return getStoredAuthSession()?.accessToken ?? null;
-}
-
-export function getRefreshToken(): string | null {
-  return getStoredAuthSession()?.refreshToken ?? null;
 }
 
 export function saveAuthSession(session: StoredAuthSession): void {
@@ -94,24 +89,6 @@ export function saveAuthSession(session: StoredAuthSession): void {
   }
   setCrossSubdomainAuthCookie(session.accessToken, session.rememberMe);
   notifyAuthChanged();
-}
-
-export function updateStoredTokens(updates: {
-  accessToken: string;
-  refreshToken: string;
-  user?: User;
-}): void {
-  const existing = getStoredAuthSession();
-  const rememberMe = existing?.rememberMe ?? true;
-  const user = updates.user ?? existing?.user;
-  if (!user) return;
-
-  saveAuthSession({
-    accessToken: updates.accessToken,
-    refreshToken: updates.refreshToken,
-    user,
-    rememberMe,
-  });
 }
 
 export function clearAuthSession(): void {

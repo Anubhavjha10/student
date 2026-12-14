@@ -1,8 +1,6 @@
 import {
   clearAuthSession,
   getAccessToken,
-  getRefreshToken,
-  updateStoredTokens,
 } from "@/lib/services/auth-storage";
 
 export const API_BASE_URL =
@@ -50,22 +48,6 @@ export class ApiClientError extends Error {
   }
 }
 
-interface RefreshTokenApiPayload {
-  accessToken: string;
-  refreshToken: string;
-  user: {
-    id: string;
-    fullName: string;
-    email: string;
-    role: "ADMIN" | "STAFF" | "STUDENT";
-    status: "ACTIVE" | "INACTIVE";
-    phone: string;
-    createdAt: string;
-  };
-}
-
-let refreshInFlight: Promise<string | null> | null = null;
-
 function extractErrorMessage(
   payload: Partial<ApiErrorResponse> | null,
   fallbackStatus: number
@@ -92,66 +74,9 @@ async function parseJsonSafe(res: Response): Promise<unknown> {
   }
 }
 
-async function performRefresh(): Promise<string | null> {
-  const refreshToken = getRefreshToken();
-
-  if (!refreshInFlight) {
-    refreshInFlight = (async () => {
-      try {
-        const res = await fetch(`${API_BASE_URL}/api/v1/auth/refresh`, {
-          method: "POST",
-          credentials: "include",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(refreshToken ? { refreshToken } : {}),
-        });
-
-        if (!res.ok) {
-          clearAuthSession();
-          return null;
-        }
-
-        const json = (await parseJsonSafe(res)) as ApiResponse<RefreshTokenApiPayload> | null;
-        const data = json?.data;
-        if (!data?.accessToken || !data?.refreshToken) {
-          clearAuthSession();
-          return null;
-        }
-
-        updateStoredTokens({
-          accessToken: data.accessToken,
-          refreshToken: data.refreshToken,
-          user: data.user
-            ? {
-                id: data.user.id,
-                fullName: data.user.fullName,
-                email: data.user.email,
-                mobile: data.user.phone,
-                whatsapp: data.user.phone,
-                role: data.user.role === "STUDENT" ? "student" : "admin",
-                interestedStream: "Engineering",
-                isActive: data.user.status === "ACTIVE",
-                createdAt: data.user.createdAt
-                  ? data.user.createdAt.split("T")[0]
-                  : new Date().toISOString().split("T")[0],
-              }
-            : undefined,
-        });
-
-        return data.accessToken;
-      } catch {
-        return null;
-      } finally {
-        refreshInFlight = null;
-      }
-    })();
-  }
-
-  return refreshInFlight;
-}
-
 /**
  * Performs a request to endpoints returning raw DTO JSON (e.g. /api/razorpay-key, /api/create-order).
- * Automatically injects JWT Authorization header and retries once on 401 via refresh token rotation.
+ * Sends credentials (HttpOnly cookies) and optional Bearer token; clears session on 401.
  */
 export async function apiRequest<T>(
   path: string,
@@ -170,21 +95,14 @@ export async function apiRequest<T>(
     };
   };
 
-  let res = await fetch(url, {
+  const res = await fetch(url, {
     ...fetchOptions,
     credentials: "include",
     headers: buildHeaders(),
   });
 
-  if (res.status === 401 && !skipAuth && !skipRefresh) {
-    const newAccessToken = await performRefresh();
-    if (newAccessToken) {
-      res = await fetch(url, {
-        ...fetchOptions,
-        credentials: "include",
-        headers: buildHeaders(newAccessToken),
-      });
-    }
+  if (res.status === 401 && !skipAuth) {
+    clearAuthSession();
   }
 
   const body = await parseJsonSafe(res);
