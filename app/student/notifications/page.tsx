@@ -18,7 +18,7 @@ export default function StudentNotificationsPage() {
     >
       <div className="space-y-4">
         {unreadCount > 0 && (
-          <div className="flex items-center justify-between bg-white rounded-2xl border border-slate-200 px-5 py-3 shadow-sm">
+          <div className="flex items-center justify-between bg-white rounded-2xl border border-slate-200/85 px-5 py-3.5 shadow-[0_8px_24px_rgba(11,28,57,0.04)]">
             <span className="text-xs sm:text-sm text-[#5C6B7F]">
               <strong className="text-[#0B1C39]">{unreadCount}</strong> unread
               notification{unreadCount === 1 ? "" : "s"}

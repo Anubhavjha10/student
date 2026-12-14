@@ -58,9 +58,17 @@ export default function StudentApplyPage() {
     <StudentShell
       title="Apply for Admission"
       subtitle="Prefilled from your Student Profile — submit a new counseling application and receive a reference number."
+      headerAction={
+        <Link
+          href="/student/applications"
+          className="inline-flex items-center gap-1.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 px-4 py-2 text-xs font-bold text-white transition-colors"
+        >
+          <span>View Tracked Applications →</span>
+        </Link>
+      }
     >
       <div className="space-y-6">
-        <div className="rounded-2xl bg-[#EFF7FF] border border-[#CFE3FF] px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-[#0B1C39]">
+        <div className="rounded-2xl bg-[#EBF3FF] border border-[#CFE3FF] px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-[#0B1C39]">
           <span>
             Fields have been prefilled from{" "}
             <strong>{studentProfile.fullName || "your"}</strong> profile.

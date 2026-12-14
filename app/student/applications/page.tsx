@@ -35,6 +35,15 @@ export default function StudentApplicationsPage() {
     <StudentShell
       title="Admission Applications"
       subtitle="Track submitted admission profiling applications, counselor assignment, and progress timeline."
+      headerAction={
+        <Link
+          href="/student/apply"
+          className="inline-flex items-center gap-2 bg-[#0D5EF4] hover:bg-[#0A4BD0] text-white text-xs font-bold px-4 py-2 rounded-full shadow transition-colors"
+        >
+          <FilePlus2 className="w-4 h-4" />
+          <span>Submit New Application</span>
+        </Link>
+      }
     >
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
@@ -42,13 +51,6 @@ export default function StudentApplicationsPage() {
             Showing <strong className="text-[#0B1C39]">{applications.length}</strong>{" "}
             application record(s)
           </p>
-          <Link
-            href="/student/apply"
-            className="inline-flex items-center gap-2 bg-[#0D5EF4] hover:bg-[#0A4BD0] text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-full transition-colors"
-          >
-            <FilePlus2 className="w-4 h-4" />
-            <span>Submit New Application</span>
-          </Link>
         </div>
 
         {applications.length === 0 ? (

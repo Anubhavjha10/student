@@ -15,8 +15,6 @@ import {
   Headphones,
   Lock,
   Mail,
-  Menu,
-  X,
 } from "lucide-react";
 import { usePlatform } from "@/lib/context/PlatformContext";
 import { mainSiteHref } from "@/lib/config/portal-config";
@@ -238,7 +236,6 @@ function LoginPageInner() {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [error, setError] = useState("");
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -290,8 +287,8 @@ function LoginPageInner() {
       >
         <DesktopEducationalBackdrop />
 
-        {/* Desktop Top Navigation Row */}
-        <header className="relative z-20 w-full flex items-center justify-between px-8 xl:px-14 pt-6">
+        {/* Standalone Top Brand Badge & Back Link */}
+        <div className="relative z-20 w-full flex items-center justify-between px-8 xl:px-14 pt-6">
           <a
             href={mainSiteHref("/")}
             className="inline-flex items-center gap-2.5 bg-white rounded-full px-4 py-1.5 shadow-[0_10px_28px_rgba(2,10,24,0.45)]"
@@ -323,7 +320,7 @@ function LoginPageInner() {
             <ArrowLeft className="w-4 h-4" />
             <span>Back to Website</span>
           </a>
-        </header>
+        </div>
 
         {/* Desktop Split Content: Left (~45%) Editorial + Right (~55%) Login Card */}
         <main className="relative z-10 flex-1 w-full flex items-center px-8 xl:px-14">
@@ -406,21 +403,24 @@ function LoginPageInner() {
       >
         <MobileEducationalBackdrop />
 
-        {/* Mobile Top White Header Bar */}
-        <header className="relative z-30 w-full bg-white text-[#0B1C39] px-4 py-2.5 flex items-center justify-between shadow-md">
-          <a href={mainSiteHref("/")} className="inline-flex items-center gap-2.5">
-            <div className="relative w-8 h-8 shrink-0">
+        {/* Standalone Mobile Brand Pill & Back to Website Link (No Navbar) */}
+        <div className="relative z-20 w-full px-4 pt-4 flex items-center justify-between gap-3">
+          <a
+            href={mainSiteHref("/")}
+            className="inline-flex items-center gap-2 bg-white rounded-full px-3 py-1.5 shadow-[0_8px_22px_rgba(2,10,24,0.45)]"
+          >
+            <div className="relative w-7 h-7 shrink-0">
               <Image
                 src="/DEC-logo.png"
                 alt="DualEdge Careers Logo"
                 fill
-                sizes="32px"
+                sizes="28px"
                 className="object-contain"
                 priority
               />
             </div>
-            <div className="leading-tight">
-              <div className="text-[13px] font-extrabold text-[#0B1C39]">
+            <div className="leading-tight pr-0.5">
+              <div className="text-[12px] font-extrabold text-[#0B1C39]">
                 DualEdge Careers
               </div>
               <div className="text-[10px] font-bold text-[#0D5EF4]">
@@ -429,64 +429,14 @@ function LoginPageInner() {
             </div>
           </a>
 
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen((prev) => !prev)}
-            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={mobileMenuOpen}
-            className="p-2 rounded-lg text-[#0B1C39] hover:bg-slate-100 transition-colors"
+          <a
+            href={mainSiteHref("/")}
+            className="inline-flex items-center gap-1 text-xs font-semibold text-slate-200 hover:text-white transition-colors shrink-0"
           >
-            {mobileMenuOpen ? (
-              <X className="w-5 h-5" />
-            ) : (
-              <Menu className="w-5 h-5" />
-            )}
-          </button>
-        </header>
-
-        {/* Mobile Hamburger Dropdown Menu */}
-        {mobileMenuOpen && (
-          <nav
-            aria-label="Mobile navigation"
-            className="relative z-30 bg-white/95 backdrop-blur-md text-[#0B1C39] border-b border-slate-200 px-4 py-3 space-y-1 shadow-lg"
-          >
-            <a
-              href={mainSiteHref("/")}
-              className="flex items-center justify-between rounded-xl px-3 py-2 text-xs font-bold hover:bg-slate-100"
-            >
-              <span>Back to Website</span>
-              <ArrowRight className="w-3.5 h-3.5 text-[#0D5EF4]" />
-            </a>
-            <Link
-              href="/courses"
-              onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold hover:bg-slate-100"
-            >
-              <span>Courses &amp; Packages</span>
-              <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
-            </Link>
-            <Link
-              href="/test-papers"
-              onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold hover:bg-slate-100"
-            >
-              <span>Mock Test Papers</span>
-              <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
-            </Link>
-            <Link
-              href={
-                safeRedirect
-                  ? `/signup?redirect=${encodeURIComponent(safeRedirect)}`
-                  : "/signup"
-              }
-              onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center justify-between rounded-xl px-3 py-2 text-xs font-bold text-[#0D5EF4] hover:bg-blue-50"
-            >
-              <span>Create Student Account</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </nav>
-        )}
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Back to Website</span>
+          </a>
+        </div>
 
         {/* Mobile Main Stacked Body */}
         <main className="relative z-10 flex-1 w-full max-w-md mx-auto px-4 pt-16 pb-3 flex flex-col justify-center">

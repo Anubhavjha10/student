@@ -36,7 +36,7 @@ export default function StudentCertificatesPage() {
               return (
                 <div
                   key={course.id}
-                  className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between"
+                  className="bg-white rounded-2xl border border-slate-200/85 p-6 shadow-[0_10px_28px_rgba(11,28,57,0.05)] flex flex-col justify-between"
                 >
                   <div>
                     <div className="w-12 h-12 rounded-xl bg-[#EFF7FF] text-[#0D5EF4] flex items-center justify-center mb-4">

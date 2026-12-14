@@ -14,6 +14,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
     pathname.startsWith("/student") ||
     pathname.startsWith("/admin") ||
     pathname === "/login" ||
+    pathname.startsWith("/login/") ||
     pathname === "/signup" ||
     pathname === "/forgot-password" ||
     (pathname.startsWith("/test-papers/") && pathname !== "/test-papers");

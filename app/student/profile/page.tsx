@@ -213,7 +213,22 @@ export default function StudentProfilePage() {
   };
 
   const inputCls =
-    "w-full rounded-xl bg-[#F3F6FA] border border-slate-200 px-4 py-2.5 text-sm text-[#0B1C39] focus:bg-white focus:border-[#0D5EF4] focus:outline-none";
+    "w-full rounded-xl bg-[#F4F8FF] border border-slate-200 px-4 py-2.5 text-sm text-[#0B1C39] focus:bg-white focus:border-[#0D5EF4] focus:outline-none transition-colors";
+
+  const completionChecks = [
+    Boolean(currentUser?.fullName || studentProfile.fullName),
+    Boolean(dateOfBirth),
+    Boolean(gender),
+    Boolean(fatherName.trim()),
+    Boolean(fatherPhone.trim()),
+    Boolean(city.trim()),
+    Boolean(stateName.trim()),
+    preferredExams.length > 0,
+    academicRecords.length > 0,
+  ];
+  const completionPct = Math.round(
+    (completionChecks.filter(Boolean).length / completionChecks.length) * 100
+  );
 
   return (
     <StudentShell
@@ -221,6 +236,30 @@ export default function StudentProfilePage() {
       subtitle="Manage your personal details, guardian contacts, address, entrance preferences, and academic records."
     >
       <div className="space-y-6">
+        {/* Profile Completion Indicator */}
+        <div className="bg-white rounded-2xl border border-slate-200/85 p-5 sm:p-6 shadow-[0_8px_24px_rgba(11,28,57,0.04)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1 flex-1">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-sm font-extrabold text-[#0B1C39]">
+                Profile Completion
+              </span>
+              <span className="text-xs font-extrabold text-[#0D5EF4] bg-[#EFF7FF] px-2.5 py-0.5 rounded-full">
+                {completionPct}% Complete
+              </span>
+            </div>
+            <div className="h-2.5 w-full rounded-full bg-[#EFF4FA] overflow-hidden">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-[#0D5EF4] to-[#38BDF8] transition-all duration-300"
+                style={{ width: `${completionPct}%` }}
+              />
+            </div>
+            <p className="text-xs text-[#5C6B7F] pt-0.5">
+              Complete your personal, guardian, address, and academic records to
+              auto-prefill admission counseling applications.
+            </p>
+          </div>
+        </div>
+
         <form onSubmit={handleSaveProfile} className="space-y-6">
           {savedBanner && (
             <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 flex items-center gap-2 text-sm font-semibold text-emerald-800">

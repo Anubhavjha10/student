@@ -54,7 +54,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <link rel="preload" as="image" href="/DEC-logo.png" />
         <script dangerouslySetInnerHTML={{ __html: SPLASH_PREPAINT_SCRIPT }} />

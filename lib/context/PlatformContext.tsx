@@ -899,12 +899,14 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
         const liveUser = await getCurrentUserApi();
         const mapped = mapBackendUserToFrontend(
           liveUser,
-          stored.user.interestedStream
+          stored?.user.interestedStream
         );
-        saveAuthSession({
-          ...stored,
-          user: { ...mapped, whatsapp: stored.user.whatsapp || mapped.mobile },
-        });
+        if (stored) {
+          saveAuthSession({
+            ...stored,
+            user: { ...mapped, whatsapp: stored.user.whatsapp || mapped.mobile },
+          });
+        }
         if (active) {
           applyAuthenticatedUser(mapped);
           await syncUserWorkspace(mapped);

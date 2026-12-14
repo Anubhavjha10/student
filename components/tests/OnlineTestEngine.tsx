@@ -605,9 +605,9 @@ export default function OnlineTestEngine({
   );
 
   return (
-    <div className="fixed inset-0 z-50 h-screen w-screen flex flex-col bg-[#F4F7FB] overflow-hidden">
+    <div className="fixed inset-0 z-50 h-screen w-screen flex flex-col bg-[#F4F8FF] overflow-hidden">
       {/* Top Fullscreen Exam Bar */}
-      <header className="h-16 shrink-0 bg-[#041F2F] text-white px-4 sm:px-6 flex items-center justify-between gap-4 border-b border-white/10">
+      <header className="h-16 shrink-0 dec-portal-header bg-[#031229] text-white px-4 sm:px-6 flex items-center justify-between gap-4 border-b border-white/10">
         <div className="flex items-center gap-3 min-w-0">
           <div className="relative w-9 h-9 rounded-lg bg-white overflow-hidden shrink-0 hidden sm:block">
             <Image

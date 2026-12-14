@@ -158,3 +158,103 @@ html[data-dec-splash="active"] body::before {
 .dark-scrollbar::-webkit-scrollbar-thumb:hover {
   background-color: rgba(255, 255, 255, 0.35);
 }
+
+/* ============================================================================
+   DualEdge Careers Student Portal Theme Surfaces & Accents
+   Defined explicitly in globals.css so dev HMR & production builds always
+   render full midnight-navy headers, heroes, promo banners, and card accents.
+   ============================================================================ */
+.dec-portal-header {
+  background-color: #031229;
+  color: #ffffff;
+}
+
+.dec-portal-nav {
+  background-color: #061836;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  color: #e2e8f0;
+}
+
+.dec-portal-hero {
+  background: linear-gradient(135deg, #020e24 0%, #052250 54%, #041a3e 100%);
+  color: #ffffff;
+}
+
+.dec-portal-subhero {
+  background: linear-gradient(135deg, #031531 0%, #062149 60%, #041838 100%);
+  color: #ffffff;
+}
+
+.dec-portal-promo {
+  background: linear-gradient(135deg, #03122a 0%, #072759 58%, #041b3f 100%);
+  color: #ffffff;
+}
+
+.dec-stat-icon-blue {
+  background-color: #ebf3ff;
+  color: #0d5ef4;
+}
+
+.dec-stat-icon-emerald {
+  background-color: #ecfdf5;
+  color: #10b981;
+}
+
+.dec-stat-icon-violet {
+  background-color: #f3e8ff;
+  color: #7c3aed;
+}
+
+.dec-stat-icon-amber {
+  background-color: #fff7ed;
+  color: #f59e0b;
+}
+
+.dec-quick-blue {
+  background: linear-gradient(135deg, #eff6ff 0%, #e0ecff 100%);
+  border-color: #cfe0ff;
+}
+
+.dec-quick-blue-icon {
+  background-color: #0d5ef4;
+  color: #ffffff;
+}
+
+.dec-quick-emerald {
+  background: linear-gradient(135deg, #ecfdf5 0%, #dcfce7 100%);
+  border-color: #bbf7d0;
+}
+
+.dec-quick-emerald-icon {
+  background-color: #10b981;
+  color: #ffffff;
+}
+
+.dec-quick-violet {
+  background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%);
+  border-color: #ddd6fe;
+}
+
+.dec-quick-violet-icon {
+  background-color: #7c3aed;
+  color: #ffffff;
+}
+
+.dec-quick-amber {
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+  border-color: #fde68a;
+}
+
+.dec-quick-amber-icon {
+  background-color: #f59e0b;
+  color: #ffffff;
+}
+
+.dec-glass-surface {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.dec-glass-surface:hover {
+  background-color: rgba(255, 255, 255, 0.15);
+}

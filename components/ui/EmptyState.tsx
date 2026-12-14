@@ -18,7 +18,7 @@ interface EmptyStateProps {
 }
 
 /**
- * Consistent empty-state fallback card for Public, Student, and Admin views
+ * Consistent empty-state fallback card across Student Portal and Public views
  * when no records are available yet.
  */
 export default function EmptyState({
@@ -31,7 +31,7 @@ export default function EmptyState({
 }: EmptyStateProps) {
   return (
     <div
-      className={`bg-white rounded-2xl border border-slate-200 text-center flex flex-col items-center justify-center ${
+      className={`bg-white rounded-2xl border border-slate-200/85 shadow-[0_6px_22px_rgba(11,28,57,0.035)] text-center flex flex-col items-center justify-center ${
         compact ? "p-7" : "p-10 sm:p-12"
       } ${className}`}
     >
@@ -59,7 +59,7 @@ export default function EmptyState({
           {action.href ? (
             <Link
               href={action.href}
-              className="inline-flex items-center gap-2 bg-[#0D5EF4] hover:bg-[#0A4BD0] text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-full transition-colors"
+              className="inline-flex items-center gap-2 bg-[#0D5EF4] hover:bg-[#0A4BD0] text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-full shadow-sm transition-colors"
             >
               {action.label}
             </Link>
@@ -67,7 +67,7 @@ export default function EmptyState({
             <button
               type="button"
               onClick={action.onClick}
-              className="inline-flex items-center gap-2 bg-[#0D5EF4] hover:bg-[#0A4BD0] text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-full transition-colors"
+              className="inline-flex items-center gap-2 bg-[#0D5EF4] hover:bg-[#0A4BD0] text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-full shadow-sm transition-colors"
             >
               {action.label}
             </button>
