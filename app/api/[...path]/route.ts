@@ -38,8 +38,18 @@ async function proxyRequest(
     const responseHeaders = new Headers();
     const upstreamType = upstream.headers.get("content-type");
     if (upstreamType) responseHeaders.set("content-type", upstreamType);
-    const setCookie = upstream.headers.get("set-cookie");
-    if (setCookie) responseHeaders.set("set-cookie", setCookie);
+    const setCookies =
+      typeof upstream.headers.getSetCookie === "function"
+        ? upstream.headers.getSetCookie()
+        : [];
+    if (setCookies.length > 0) {
+      for (const sc of setCookies) {
+        responseHeaders.append("set-cookie", sc);
+      }
+    } else {
+      const setCookie = upstream.headers.get("set-cookie");
+      if (setCookie) responseHeaders.set("set-cookie", setCookie);
+    }
 
     const responseBody = await upstream.arrayBuffer();
     return new Response(responseBody, {

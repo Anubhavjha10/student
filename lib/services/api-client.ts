@@ -94,15 +94,15 @@ async function parseJsonSafe(res: Response): Promise<unknown> {
 
 async function performRefresh(): Promise<string | null> {
   const refreshToken = getRefreshToken();
-  if (!refreshToken) return null;
 
   if (!refreshInFlight) {
     refreshInFlight = (async () => {
       try {
         const res = await fetch(`${API_BASE_URL}/api/v1/auth/refresh`, {
           method: "POST",
+          credentials: "include",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ refreshToken }),
+          body: JSON.stringify(refreshToken ? { refreshToken } : {}),
         });
 
         if (!res.ok) {
@@ -172,6 +172,7 @@ export async function apiRequest<T>(
 
   let res = await fetch(url, {
     ...fetchOptions,
+    credentials: "include",
     headers: buildHeaders(),
   });
 
@@ -180,6 +181,7 @@ export async function apiRequest<T>(
     if (newAccessToken) {
       res = await fetch(url, {
         ...fetchOptions,
+        credentials: "include",
         headers: buildHeaders(newAccessToken),
       });
     }

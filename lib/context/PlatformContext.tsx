@@ -896,12 +896,7 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
       }
 
       const stored = getStoredAuthSession();
-      if (!stored) {
-        if (active) setAuthHydrated(true);
-        return;
-      }
-
-      if (active) {
+      if (stored && active) {
         applyAuthenticatedUser(stored.user);
         setAuthHydrated(true);
       }
