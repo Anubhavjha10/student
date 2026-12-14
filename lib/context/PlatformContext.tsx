@@ -903,6 +903,7 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
 
       if (active) {
         applyAuthenticatedUser(stored.user);
+        setAuthHydrated(true);
       }
 
       try {
