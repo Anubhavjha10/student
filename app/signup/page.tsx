@@ -45,10 +45,26 @@ function SignupPageInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirectParam = searchParams.get("redirect") ?? "";
-  const safeRedirect =
-    redirectParam.startsWith("/") && !redirectParam.startsWith("//")
-      ? redirectParam
-      : "/student/dashboard";
+  const safeRedirect = (() => {
+    if (!redirectParam) return "/student/dashboard";
+    if (redirectParam.startsWith("/") && !redirectParam.startsWith("//")) {
+      return redirectParam;
+    }
+    try {
+      const parsed = new URL(redirectParam);
+      if (
+        (parsed.protocol === "https:" || parsed.protocol === "http:") &&
+        (parsed.hostname === "dualedgecareers.com" ||
+          parsed.hostname === "students.dualedgecareers.com" ||
+          parsed.hostname === "localhost")
+      ) {
+        return parsed.toString();
+      }
+    } catch {
+      // Invalid URL
+    }
+    return "/student/dashboard";
+  })();
   const { signupStudentWithBackend } = usePlatform();
   const [submitting, setSubmitting] = useState(false);
   const [registered, setRegistered] = useState(false);
@@ -108,7 +124,14 @@ function SignupPageInner() {
       });
       setRegistered(true);
       setTimeout(() => {
-        router.push(safeRedirect);
+        if (
+          safeRedirect.startsWith("http://") ||
+          safeRedirect.startsWith("https://")
+        ) {
+          window.location.href = safeRedirect;
+        } else {
+          router.push(safeRedirect);
+        }
       }, 1500);
     } catch (err) {
       setError(
