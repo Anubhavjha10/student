@@ -1,6 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { PlatformProvider } from "@/lib/context/PlatformContext";
+import { PwaProvider } from "@/components/pwa/PwaContext";
+import PwaInstallInstructionsModal from "@/components/pwa/PwaInstallInstructionsModal";
 import SiteShell from "@/components/layout/SiteShell";
 import { STUDENT_PORTAL_URL } from "@/lib/config/portal-config";
 
@@ -11,6 +13,13 @@ function resolveMetadataBase(): URL {
     return new URL("https://students.dualedgecareers.com");
   }
 }
+
+export const viewport: Viewport = {
+  themeColor: "#031229",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
 
 export const metadata: Metadata = {
   metadataBase: resolveMetadataBase(),
@@ -27,6 +36,22 @@ export const metadata: Metadata = {
     "Student Admission Tracking",
     "Technical Certifications",
   ],
+  applicationName: "DualEdge Careers",
+  manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [
+      { url: "/icons/icon-192x192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512x512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [
+      { url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
+  },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "DualEdge",
+  },
 };
 
 const SPLASH_PREPAINT_SCRIPT = `
@@ -64,7 +89,10 @@ export default function RootLayout({
           <style>{`[data-sr-reveal]{opacity:1 !important;transform:none !important;}`}</style>
         </noscript>
         <PlatformProvider>
-          <SiteShell>{children}</SiteShell>
+          <PwaProvider>
+            <SiteShell>{children}</SiteShell>
+            <PwaInstallInstructionsModal />
+          </PwaProvider>
         </PlatformProvider>
       </body>
     </html>

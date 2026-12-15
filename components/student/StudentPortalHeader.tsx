@@ -10,6 +10,7 @@ import { PORTAL_SEARCH_ROUTES } from "@/components/student/portal-nav-config";
 import DesktopPrimaryNavigation from "@/components/student/DesktopPrimaryNavigation";
 import NotificationMenu from "@/components/student/NotificationMenu";
 import StudentProfileMenu from "@/components/student/StudentProfileMenu";
+import DashboardInstallButton from "@/components/pwa/DashboardInstallButton";
 
 function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -204,8 +205,9 @@ export default function StudentPortalHeader() {
             )}
           </div>
 
-          {/* Right: Notification Bell + Profile Dropdown */}
+          {/* Right: Install App + Notification Bell + Profile Dropdown */}
           <div className="flex items-center gap-3 shrink-0">
+            <DashboardInstallButton variant="header" />
             <NotificationMenu />
             <StudentProfileMenu />
           </div>
@@ -247,6 +249,7 @@ export default function StudentPortalHeader() {
         </Link>
 
         <div className="flex items-center gap-2 shrink-0">
+          <DashboardInstallButton variant="header-compact" />
           <NotificationMenu compact />
           <Link
             href="/student/profile"

@@ -22,6 +22,7 @@ import {
   DesktopEducationalBackdrop,
   MobileEducationalBackdrop,
 } from "@/components/auth/LoginVisualBackdrop";
+import LoginInstallPromoModal from "@/components/pwa/LoginInstallPromoModal";
 
 interface LoginFormCardProps {
   identifier: string;
@@ -278,6 +279,8 @@ function LoginPageInner() {
 
   return (
     <>
+      <LoginInstallPromoModal />
+
       {/* =====================================================================
           1. DESKTOP / PC SPLIT-SCREEN VIEW (>= 1024px)
       ====================================================================== */}

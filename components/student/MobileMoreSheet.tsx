@@ -10,6 +10,7 @@ import {
 } from "@/components/student/portal-nav-config";
 import { usePlatform } from "@/lib/context/PlatformContext";
 import { mainSiteHref } from "@/lib/config/portal-config";
+import DashboardInstallButton from "@/components/pwa/DashboardInstallButton";
 
 interface MobileMoreSheetProps {
   open: boolean;
@@ -86,6 +87,8 @@ export default function MobileMoreSheet({ open, onClose }: MobileMoreSheetProps)
 
         {/* Scrollable Navigation Grid/List */}
         <div className="flex-1 overflow-y-auto clean-scrollbar p-4 space-y-2">
+          <DashboardInstallButton variant="sheet" />
+
           {PORTAL_MORE_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = isNavPathActive(pathname, item.href);
