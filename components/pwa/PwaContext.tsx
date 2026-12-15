@@ -58,14 +58,14 @@ function detectPlatform(): PwaPlatform {
   return "desktop";
 }
 
-function checkStandalone(): boolean {
+export function checkStandalone(): boolean {
   if (typeof window === "undefined") return false;
   const mediaStandalone = window.matchMedia(
     "(display-mode: standalone)"
   ).matches;
-  const iosStandalone = Boolean(
-    (window.navigator as Navigator & { standalone?: boolean }).standalone
-  );
+  const iosStandalone =
+    (window.navigator as Navigator & { standalone?: boolean }).standalone ===
+    true;
   return mediaStandalone || iosStandalone;
 }
 
@@ -107,6 +107,29 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
 
     setPromoDismissed(storedDismissed);
     setHydrated(true);
+
+    const displayMediaQuery = window.matchMedia("(display-mode: standalone)");
+    const onDisplayModeChange = () => {
+      const nextStandalone = checkStandalone();
+      setIsStandalone(nextStandalone);
+      if (nextStandalone) {
+        setIsInstalled(true);
+      }
+    };
+
+    if (typeof displayMediaQuery.addEventListener === "function") {
+      displayMediaQuery.addEventListener("change", onDisplayModeChange);
+    } else if (typeof displayMediaQuery.addListener === "function") {
+      displayMediaQuery.addListener(onDisplayModeChange);
+    }
+
+    const cleanupMediaListener = () => {
+      if (typeof displayMediaQuery.removeEventListener === "function") {
+        displayMediaQuery.removeEventListener("change", onDisplayModeChange);
+      } else if (typeof displayMediaQuery.removeListener === "function") {
+        displayMediaQuery.removeListener(onDisplayModeChange);
+      }
+    };
 
     // Register Service Worker for the Student Portal
     if ("serviceWorker" in window.navigator) {
@@ -171,6 +194,7 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
       window.addEventListener("appinstalled", handleAppInstalled);
 
       return () => {
+        cleanupMediaListener();
         document.removeEventListener("visibilitychange", onVisibilityChange);
         window.removeEventListener(
           "beforeinstallprompt",
@@ -197,6 +221,7 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
     window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
     window.addEventListener("appinstalled", handleAppInstalled);
     return () => {
+      cleanupMediaListener();
       window.removeEventListener(
         "beforeinstallprompt",
         handleBeforeInstallPrompt

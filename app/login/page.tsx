@@ -23,6 +23,7 @@ import {
   MobileEducationalBackdrop,
 } from "@/components/auth/LoginVisualBackdrop";
 import LoginInstallPromoModal from "@/components/pwa/LoginInstallPromoModal";
+import { usePwa } from "@/components/pwa/PwaContext";
 
 interface LoginFormCardProps {
   identifier: string;
@@ -230,6 +231,7 @@ function LoginPageInner() {
     return "";
   })();
   const { loginWithBackend } = usePlatform();
+  const { isStandalone } = usePwa();
   const [submitting, setSubmitting] = useState(false);
 
   const [identifier, setIdentifier] = useState("");
@@ -316,13 +318,16 @@ function LoginPageInner() {
             </div>
           </a>
 
-          <a
-            href={mainSiteHref("/")}
-            className="inline-flex items-center gap-1.5 text-xs xl:text-sm font-semibold text-slate-200 hover:text-white transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Back to Website</span>
-          </a>
+          {!isStandalone && (
+            <a
+              href={mainSiteHref("/")}
+              data-testid="login-back-to-website-desktop"
+              className="inline-flex items-center gap-1.5 text-xs xl:text-sm font-semibold text-slate-200 hover:text-white transition-colors"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>Back to Website</span>
+            </a>
+          )}
         </div>
 
         {/* Desktop Split Content: Left (~45%) Editorial + Right (~55%) Login Card */}
@@ -432,13 +437,16 @@ function LoginPageInner() {
             </div>
           </a>
 
-          <a
-            href={mainSiteHref("/")}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-slate-200 hover:text-white transition-colors shrink-0"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Back to Website</span>
-          </a>
+          {!isStandalone && (
+            <a
+              href={mainSiteHref("/")}
+              data-testid="login-back-to-website-mobile"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-slate-200 hover:text-white transition-colors shrink-0"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Back to Website</span>
+            </a>
+          )}
         </div>
 
         {/* Mobile Main Stacked Body */}
