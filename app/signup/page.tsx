@@ -55,7 +55,7 @@ function SignupPageInner() {
       if (
         (parsed.protocol === "https:" || parsed.protocol === "http:") &&
         (parsed.hostname === "dualedgecareers.com" ||
-          parsed.hostname === "students.dualedgecareers.com" ||
+          parsed.hostname.endsWith(".dualedgecareers.com") ||
           parsed.hostname === "localhost")
       ) {
         return parsed.toString();

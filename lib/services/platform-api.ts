@@ -820,8 +820,14 @@ export async function getApplicationServicesApi(): Promise<
   );
 }
 
-export async function getFormFeeApi(): Promise<{ formFee: number }> {
-  return apiV1Request<{ formFee: number }>("/api/v1/settings/form-fee", {
+export async function getFormFeeApi(): Promise<{
+  admissionFormFee: number;
+  profilingFormFee: number;
+}> {
+  return apiV1Request<{
+    admissionFormFee: number;
+    profilingFormFee: number;
+  }>("/api/v1/form-fees", {
     method: "GET",
     skipAuth: true,
   });

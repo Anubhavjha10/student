@@ -56,8 +56,8 @@ export default function StudentApplyPage() {
     let active = true;
     getFormFeeApi()
       .then((res) => {
-        if (active && typeof res?.formFee === "number") {
-          setBaseFormFee(Math.max(0, res.formFee));
+        if (active && typeof res?.admissionFormFee === "number") {
+          setBaseFormFee(Math.max(0, res.admissionFormFee));
         }
       })
       .catch(() => {
