@@ -513,7 +513,7 @@ export interface CreateOrderPayload {
   couponCode?: string;
   discountAmount: number;
   items: Array<{
-    itemType: "course" | "test_paper" | "test_series" | "package";
+    itemType: "course" | "test_paper" | "test_series" | "package" | "application_fee";
     itemId: string;
     title: string;
     price: number;
@@ -645,8 +645,9 @@ const BACKEND_ORDER_STATUS_MAP: Record<BackendOrderStatus, OrderStatus> = {
 
 function mapBackendOrderItemType(
   raw: string
-): "course" | "test_paper" | "test_series" | "package" {
+): "course" | "test_paper" | "test_series" | "package" | "application_fee" {
   const lower = raw.toLowerCase();
+  if (lower.includes("application_fee") || lower === "applicationfee") return "application_fee";
   if (lower.includes("test_paper") || lower === "testpaper") return "test_paper";
   if (lower.includes("test_series") || lower === "testseries") return "test_series";
   if (lower.includes("course")) return "course";
@@ -870,9 +871,11 @@ export async function getUserOrdersApi(
 }
 
 function toBackendOrderItemType(
-  itemType: "course" | "test_paper" | "test_series" | "package"
-): "COURSE" | "TEST_PAPER" | "TEST_SERIES" | "PACKAGE" {
+  itemType: "course" | "test_paper" | "test_series" | "package" | "application_fee"
+): "COURSE" | "TEST_PAPER" | "TEST_SERIES" | "PACKAGE" | "APPLICATION_FEE" {
   switch (itemType) {
+    case "application_fee":
+      return "APPLICATION_FEE";
     case "test_paper":
       return "TEST_PAPER";
     case "test_series":

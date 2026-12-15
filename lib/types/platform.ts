@@ -257,7 +257,7 @@ export type OrderStatus =
 
 export interface OrderItem {
   id: string;
-  itemType: "course" | "test_paper" | "test_series" | "package";
+  itemType: "course" | "test_paper" | "test_series" | "package" | "application_fee";
   title: string;
   price: number;
 }

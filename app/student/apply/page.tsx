@@ -8,6 +8,7 @@ import AdmissionProfilingForm, {
 } from "@/components/forms/AdmissionProfilingForm";
 import { usePlatform } from "@/lib/context/PlatformContext";
 import {
+  createOrderApi,
   createRazorpayOrderApi,
   getFormFeeApi,
   getRazorpayKeyApi,
@@ -47,6 +48,7 @@ export default function StudentApplyPage() {
     studentProfile,
     applicationServices,
     submitStudentApplicationToBackend,
+    refreshStudentOrders,
   } = usePlatform();
   const [selectedServiceId, setSelectedServiceId] = useState("");
   const [baseFormFee, setBaseFormFee] = useState<number>(0);
@@ -109,7 +111,15 @@ export default function StudentApplyPage() {
   const processRazorpayPayment = async (
     amountInRupees: number,
     data: AdmissionProfileData
-  ): Promise<{ razorpayOrderId: string; razorpayPaymentId: string }> => {
+  ): Promise<{
+    backendOrderId: string;
+    razorpayOrderId: string;
+    razorpayPaymentId: string;
+  }> => {
+    if (!currentUser?.id) {
+      throw new Error("Please sign in again before completing payment.");
+    }
+
     const scriptLoaded = await loadRazorpayScript();
     const RazorpayCtor = window.Razorpay;
     if (!scriptLoaded || !RazorpayCtor) {
@@ -118,11 +128,32 @@ export default function StudentApplyPage() {
       );
     }
 
+    const createdBackendOrder = await createOrderApi({
+      userId: currentUser.id,
+      discountAmount: 0,
+      items: [
+        {
+          itemType: "application_fee",
+          itemId: selectedService?.id || currentUser.id,
+          title: selectedService
+            ? `Admission Application — ${selectedService.name}`
+            : "Admission Form Fee",
+          price: amountInRupees,
+        },
+      ],
+    });
+
+    const backendOrderId = createdBackendOrder?.id;
+    if (!backendOrderId) {
+      throw new Error("Server did not return a valid order ID.");
+    }
+
     const keyRes = await getRazorpayKeyApi();
     const orderRes = await createRazorpayOrderApi({
       amount: Math.round(amountInRupees * 100),
       currency: "INR",
       receipt: `app_${Date.now()}`,
+      orderId: backendOrderId,
     });
 
     const keyId = orderRes.key_id || keyRes.key_id;
@@ -176,6 +207,7 @@ export default function StudentApplyPage() {
               razorpay_order_id: paymentResponse.razorpay_order_id,
               razorpay_payment_id: paymentResponse.razorpay_payment_id,
               razorpay_signature: paymentResponse.razorpay_signature,
+              orderId: backendOrderId,
             });
             if (!verifyRes.verified) {
               throw new Error(
@@ -184,6 +216,7 @@ export default function StudentApplyPage() {
             }
             settled = true;
             resolve({
+              backendOrderId,
               razorpayOrderId: verifyRes.razorpay_order_id,
               razorpayPaymentId: verifyRes.razorpay_payment_id,
             });
@@ -214,7 +247,11 @@ export default function StudentApplyPage() {
 
   const handleStudentSubmit = async (data: AdmissionProfileData) => {
     let paymentIds:
-      | { razorpayOrderId: string; razorpayPaymentId: string }
+      | {
+          backendOrderId: string;
+          razorpayOrderId: string;
+          razorpayPaymentId: string;
+        }
       | undefined;
 
     if (effectiveFee > 0) {
@@ -239,6 +276,11 @@ export default function StudentApplyPage() {
           }
         : {}),
     });
+
+    if (paymentIds?.backendOrderId) {
+      await refreshStudentOrders(paymentIds.backendOrderId);
+    }
+
     return ref;
   };
 
