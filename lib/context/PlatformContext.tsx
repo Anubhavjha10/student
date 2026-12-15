@@ -184,6 +184,8 @@ interface PlatformContextValue {
     targetSegment: string;
     annualFeeBudget: string;
     notes: string;
+    razorpayOrderId?: string;
+    razorpayPaymentId?: string;
   }) => Promise<string>;
   updateApplicationAdmin: (
     id: string,
@@ -756,12 +758,16 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
       targetSegment,
       annualFeeBudget,
       notes,
+      razorpayOrderId,
+      razorpayPaymentId,
     }) => {
       if (applicationServiceId && backendStudentProfile?.id) {
         const createdApp = await createStudentApplicationApi({
           studentId: backendStudentProfile.id,
           applicationServiceId,
           examSession: examSession || targetExams[0] || undefined,
+          razorpayOrderId,
+          razorpayPaymentId,
         });
         const svcName = applicationServices.find(
           (s) => s.id === applicationServiceId

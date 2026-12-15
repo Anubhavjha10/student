@@ -220,6 +220,7 @@ const inputBaseClass =
 
 export interface AdmissionProfilingFormProps {
   prefillData?: Partial<AdmissionProfileData>;
+  submitLabel?: string;
   onSubmitSuccess?: (
     data: AdmissionProfileData
   ) => Promise<string | void> | string | void;
@@ -227,6 +228,7 @@ export interface AdmissionProfilingFormProps {
 
 export default function AdmissionProfilingForm({
   prefillData,
+  submitLabel,
   onSubmitSuccess,
 }: AdmissionProfilingFormProps = {}) {
   const { submitEnquiryToBackend } = usePlatform();
@@ -1655,7 +1657,9 @@ export default function AdmissionProfilingForm({
               >
                 <CheckCircle2 className="w-4 h-4" />
                 <span>
-                  {submitting ? "Submitting Profile..." : "Submit Admission Profile"}
+                  {submitting
+                    ? "Processing..."
+                    : submitLabel || "Submit Admission Profile"}
                 </span>
               </button>
             </div>

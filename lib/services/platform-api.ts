@@ -820,10 +820,19 @@ export async function getApplicationServicesApi(): Promise<
   );
 }
 
+export async function getFormFeeApi(): Promise<{ formFee: number }> {
+  return apiV1Request<{ formFee: number }>("/api/v1/settings/form-fee", {
+    method: "GET",
+    skipAuth: true,
+  });
+}
+
 export async function createStudentApplicationApi(payload: {
   studentId: string;
   applicationServiceId: string;
   examSession?: string;
+  razorpayOrderId?: string;
+  razorpayPaymentId?: string;
 }): Promise<BackendStudentApplicationResponse> {
   return apiV1Request<BackendStudentApplicationResponse>("/api/v1/applications", {
     method: "POST",
