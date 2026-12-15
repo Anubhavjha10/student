@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import "katex/dist/katex.min.css";
 import "./globals.css";
 import { PlatformProvider } from "@/lib/context/PlatformContext";
 import { PwaProvider } from "@/components/pwa/PwaContext";

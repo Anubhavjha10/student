@@ -30,6 +30,7 @@ import type {
 } from "@/lib/types/platform";
 import { sanitizeQuestionsForExam } from "@/lib/services/backend-adapters";
 import { usePlatform } from "@/lib/context/PlatformContext";
+import MathText from "@/components/ui/MathText";
 
 type QuestionPaletteStatus =
   | "not_visited"
@@ -449,8 +450,8 @@ export default function OnlineTestEngine({
                     </span>
                   </div>
 
-                  <p className="text-sm sm:text-base font-semibold text-[#0B1C39]">
-                    {ev.questionText}
+                  <p className="text-sm sm:text-base font-semibold text-[#0B1C39] whitespace-pre-line">
+                    <MathText text={ev.questionText} />
                   </p>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
@@ -462,7 +463,7 @@ export default function OnlineTestEngine({
                       return (
                         <div
                           key={optIdx}
-                          className={`px-3.5 py-2.5 rounded-xl border font-medium ${
+                          className={`px-3.5 py-2.5 rounded-xl border font-medium flex items-start gap-2 min-w-0 ${
                             isCorrectOpt
                               ? "bg-emerald-50 border-emerald-400 text-emerald-900"
                               : isSelectedWrong
@@ -470,19 +471,19 @@ export default function OnlineTestEngine({
                                 : "bg-white border-slate-200 text-[#5C6B7F]"
                           }`}
                         >
-                          <span className="font-bold mr-2">
+                          <span className="font-bold shrink-0">
                             ({String.fromCharCode(65 + optIdx)})
                           </span>
-                          {opt}
+                          <MathText text={opt} className="min-w-0 flex-1 whitespace-pre-line" />
                         </div>
                       );
                     })}
                   </div>
 
                   {ev.explanation && (
-                    <div className="rounded-xl bg-[#EFF7FF] border border-[#CFE3FF] p-3.5 text-xs sm:text-sm text-[#0B1C39]">
+                    <div className="rounded-xl bg-[#EFF7FF] border border-[#CFE3FF] p-3.5 text-xs sm:text-sm text-[#0B1C39] whitespace-pre-line">
                       <strong className="text-[#0D5EF4]">Solution: </strong>
-                      {ev.explanation}
+                      <MathText text={ev.explanation} />
                     </div>
                   )}
                 </div>
@@ -725,7 +726,7 @@ export default function OnlineTestEngine({
             <div className="max-w-4xl mx-auto bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
               <div className="space-y-4">
                 <p className="text-base sm:text-lg font-semibold text-[#0B1C39] leading-relaxed whitespace-pre-line">
-                  {currentQuestion.questionText}
+                  <MathText text={currentQuestion.questionText} />
                 </p>
                 {currentQuestion.questionImage && (
                   <div className="rounded-xl border border-slate-200 overflow-hidden max-w-md bg-slate-50 p-2">
@@ -762,7 +763,7 @@ export default function OnlineTestEngine({
                       >
                         {String.fromCharCode(65 + idx)}
                       </span>
-                      <span>{opt}</span>
+                      <MathText text={opt} className="min-w-0 flex-1 whitespace-pre-line" />
                     </button>
                   );
                 })}

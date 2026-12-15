@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import StudentShell from "@/components/student/StudentShell";
 import EmptyState from "@/components/ui/EmptyState";
+import MathText from "@/components/ui/MathText";
 import { usePlatform } from "@/lib/context/PlatformContext";
 import type { TestResult } from "@/lib/types/platform";
 
@@ -379,16 +380,49 @@ export default function StudentResultsPage() {
                             : "Incorrect"}
                       </span>
                     </div>
-                    <p className="font-semibold text-[#0B1C39]">
-                      {ev.questionText}
+                    <p className="font-semibold text-[#0B1C39] whitespace-pre-line">
+                      <MathText text={ev.questionText} />
                     </p>
-                    <p className="text-xs text-emerald-800">
+                    {ev.options && ev.options.length > 0 && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                        {ev.options.map((opt, optIdx) => {
+                          const isCorrectOpt = optIdx === ev.correctIndex;
+                          const isSelectedWrong =
+                            ev.selectedIndex === optIdx && !ev.isCorrect;
+
+                          return (
+                            <div
+                              key={optIdx}
+                              className={`px-3 py-2 rounded-lg border font-medium flex items-start gap-1.5 min-w-0 ${
+                                isCorrectOpt
+                                  ? "bg-emerald-50 border-emerald-400 text-emerald-900"
+                                  : isSelectedWrong
+                                    ? "bg-rose-50 border-rose-400 text-rose-900"
+                                    : "bg-white border-slate-200 text-[#5C6B7F]"
+                              }`}
+                            >
+                              <span className="font-bold shrink-0">
+                                ({String.fromCharCode(65 + optIdx)})
+                              </span>
+                              <MathText
+                                text={opt}
+                                className="min-w-0 flex-1 whitespace-pre-line"
+                              />
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                    <p className="text-xs text-emerald-800 whitespace-pre-line">
                       <strong>Correct Answer:</strong>{" "}
-                      {ev.options[ev.correctIndex]}
+                      <MathText text={ev.options[ev.correctIndex]} />
                     </p>
-                    <p className="text-xs text-[#5C6B7F]">
-                      <strong>Explanation:</strong> {ev.explanation}
-                    </p>
+                    {ev.explanation && (
+                      <p className="text-xs text-[#5C6B7F] whitespace-pre-line">
+                        <strong>Explanation:</strong>{" "}
+                        <MathText text={ev.explanation} />
+                      </p>
+                    )}
                   </div>
                 ))}
               </div>
