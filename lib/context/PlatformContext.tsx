@@ -44,6 +44,7 @@ import {
   getStoredAuthSession,
   saveAuthSession,
 } from "@/lib/services/auth-storage";
+import { ApiClientError } from "@/lib/services/api-client";
 import {
   type AddAcademicRecordPayload,
   type BackendAcademicRecordResponse,
@@ -63,6 +64,7 @@ import {
   getApplicationsByStudentApi,
   getCurrentUserApi,
   getEnquiriesApi,
+  createStudentProfileApi,
   getStudentProfileByUserIdApi,
   getUserNotificationsApi,
   getUserOrdersApi,
@@ -186,6 +188,7 @@ interface PlatformContextValue {
     notes: string;
     razorpayOrderId?: string;
     razorpayPaymentId?: string;
+    razorpaySignature?: string;
   }) => Promise<string>;
   updateApplicationAdmin: (
     id: string,
@@ -566,7 +569,21 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
       }
 
       try {
-        const profile = await getStudentProfileByUserIdApi(user.id);
+        let profile;
+        try {
+          profile = await getStudentProfileByUserIdApi(user.id);
+        } catch (profileErr) {
+          if (profileErr instanceof ApiClientError && profileErr.status === 404) {
+            profile = await createStudentProfileApi({
+              userId: user.id,
+              fullName: user.fullName,
+              email: user.email,
+              phone: user.mobile,
+            });
+          } else {
+            throw profileErr;
+          }
+        }
         setBackendStudentProfile(profile);
         setStudentProfile((prev) => mapBackendProfileToFrontend(profile, prev));
 
@@ -760,14 +777,35 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
       notes,
       razorpayOrderId,
       razorpayPaymentId,
+      razorpaySignature,
     }) => {
-      if (applicationServiceId && backendStudentProfile?.id) {
+      let resolvedStudentId = backendStudentProfile?.id;
+      if (applicationServiceId && !resolvedStudentId && currentUser?.id) {
+        try {
+          const createdProfile = await createStudentProfileApi({
+            userId: currentUser.id,
+            fullName: currentUser.fullName,
+            email: currentUser.email,
+            phone: currentUser.mobile,
+          });
+          resolvedStudentId = createdProfile.id;
+          setBackendStudentProfile(createdProfile);
+          setStudentProfile((prev) =>
+            mapBackendProfileToFrontend(createdProfile, prev)
+          );
+        } catch {
+          // Fall back to enquiry submission if student profile creation fails
+        }
+      }
+
+      if (applicationServiceId && resolvedStudentId) {
         const createdApp = await createStudentApplicationApi({
-          studentId: backendStudentProfile.id,
+          studentId: resolvedStudentId,
           applicationServiceId,
           examSession: examSession || targetExams[0] || undefined,
           razorpayOrderId,
           razorpayPaymentId,
+          razorpaySignature,
         });
         const svcName = applicationServices.find(
           (s) => s.id === applicationServiceId

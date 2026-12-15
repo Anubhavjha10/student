@@ -115,6 +115,7 @@ export default function StudentApplyPage() {
     backendOrderId: string;
     razorpayOrderId: string;
     razorpayPaymentId: string;
+    razorpaySignature: string;
   }> => {
     if (!currentUser?.id) {
       throw new Error("Please sign in again before completing payment.");
@@ -154,6 +155,7 @@ export default function StudentApplyPage() {
       currency: "INR",
       receipt: `app_${Date.now()}`,
       orderId: backendOrderId,
+      formType: "ADMISSION_FORM",
     });
 
     const keyId = orderRes.key_id || keyRes.key_id;
@@ -219,6 +221,7 @@ export default function StudentApplyPage() {
               backendOrderId,
               razorpayOrderId: verifyRes.razorpay_order_id,
               razorpayPaymentId: verifyRes.razorpay_payment_id,
+              razorpaySignature: paymentResponse.razorpay_signature,
             });
           } catch (err) {
             settled = true;
@@ -251,6 +254,7 @@ export default function StudentApplyPage() {
           backendOrderId: string;
           razorpayOrderId: string;
           razorpayPaymentId: string;
+          razorpaySignature: string;
         }
       | undefined;
 
@@ -273,6 +277,7 @@ export default function StudentApplyPage() {
         ? {
             razorpayOrderId: paymentIds.razorpayOrderId,
             razorpayPaymentId: paymentIds.razorpayPaymentId,
+            razorpaySignature: paymentIds.razorpaySignature,
           }
         : {}),
     });
