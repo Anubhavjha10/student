@@ -1119,6 +1119,17 @@ export interface BackendTestResultResponse {
     marksAwarded: number;
     explanation: string | null;
   }>;
+  securityStatus?: "Completed" | "Cheating Detected";
+  cheatingAttempts?: number;
+  finalViolationReason?: string;
+  autoSubmittedBySecurity?: boolean;
+  violations?: Array<{
+    violationNumber: number;
+    reason: string;
+    timestamp: string;
+    returnedWithinGrace: boolean;
+    autoSubmitted: boolean;
+  }>;
 }
 
 export interface BackendTestSeriesResponse {
@@ -1271,6 +1282,17 @@ export function mapBackendTestResultToFrontend(
       marksAwarded: e.marksAwarded,
       explanation: e.explanation ?? "",
     })),
+    ...(r.securityStatus ? { securityStatus: r.securityStatus } : {}),
+    ...(typeof r.cheatingAttempts === "number"
+      ? { cheatingAttempts: r.cheatingAttempts }
+      : {}),
+    ...(r.finalViolationReason
+      ? { finalViolationReason: r.finalViolationReason }
+      : {}),
+    ...(typeof r.autoSubmittedBySecurity === "boolean"
+      ? { autoSubmittedBySecurity: r.autoSubmittedBySecurity }
+      : {}),
+    ...(Array.isArray(r.violations) ? { violations: r.violations } : {}),
   };
 }
 

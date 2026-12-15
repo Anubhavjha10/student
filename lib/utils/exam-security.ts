@@ -328,28 +328,64 @@ export function removePendingOfflineSubmission(attemptId: string): void {
   } catch {}
 }
 
+type WebkitDocument = Document & {
+  webkitFullscreenEnabled?: boolean;
+  webkitFullscreenElement?: Element | null;
+  webkitExitFullscreen?: () => Promise<void> | void;
+};
+
+type WebkitElement = HTMLElement & {
+  webkitRequestFullscreen?: () => Promise<void> | void;
+};
+
 export function supportsBrowserFullscreen(): boolean {
   if (typeof document === "undefined") return false;
-  return Boolean(
-    document.fullscreenEnabled &&
-      typeof document.documentElement?.requestFullscreen === "function"
+  const doc = document as WebkitDocument;
+  const el = document.documentElement as WebkitElement | null;
+  const enabled = Boolean(doc.fullscreenEnabled || doc.webkitFullscreenEnabled);
+  const hasMethod = Boolean(
+    el &&
+      (typeof el.requestFullscreen === "function" ||
+        typeof el.webkitRequestFullscreen === "function")
   );
+  return enabled && hasMethod;
 }
 
 export function isDocumentInFullscreen(): boolean {
   if (typeof document === "undefined") return false;
-  return Boolean(document.fullscreenElement);
+  const doc = document as WebkitDocument;
+  return Boolean(doc.fullscreenElement || doc.webkitFullscreenElement);
 }
 
 export async function requestBrowserFullscreen(): Promise<boolean> {
   if (typeof document === "undefined") return false;
-  if (document.fullscreenElement) return true;
+  if (isDocumentInFullscreen()) return true;
   if (!supportsBrowserFullscreen()) return false;
+  const el = document.documentElement as WebkitElement;
   try {
-    await document.documentElement.requestFullscreen();
-    return Boolean(document.fullscreenElement);
+    if (typeof el.requestFullscreen === "function") {
+      await el.requestFullscreen();
+    } else if (typeof el.webkitRequestFullscreen === "function") {
+      await el.webkitRequestFullscreen();
+    }
+    return isDocumentInFullscreen();
   } catch {
     return false;
+  }
+}
+
+export async function exitBrowserFullscreen(): Promise<void> {
+  if (typeof document === "undefined") return;
+  if (!isDocumentInFullscreen()) return;
+  const doc = document as WebkitDocument;
+  try {
+    if (typeof doc.exitFullscreen === "function") {
+      await doc.exitFullscreen();
+    } else if (typeof doc.webkitExitFullscreen === "function") {
+      await doc.webkitExitFullscreen();
+    }
+  } catch {
+    // Ignore errors when document is already exiting fullscreen
   }
 }
 

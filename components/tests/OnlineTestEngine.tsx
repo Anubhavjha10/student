@@ -45,6 +45,7 @@ import {
   clearActiveAttemptState,
   createAttemptId,
   detectActiveScreenCapture,
+  exitBrowserFullscreen,
   installDisplayCaptureTracker,
   isDocumentInFullscreen,
   loadActiveAttemptState,
@@ -247,19 +248,21 @@ export default function OnlineTestEngine({
     };
     syncFullscreen();
     document.addEventListener("fullscreenchange", syncFullscreen);
-    return () => document.removeEventListener("fullscreenchange", syncFullscreen);
+    document.addEventListener("webkitfullscreenchange", syncFullscreen);
+    return () => {
+      document.removeEventListener("fullscreenchange", syncFullscreen);
+      document.removeEventListener("webkitfullscreenchange", syncFullscreen);
+    };
   }, []);
 
   const exitFullscreenIfActive = useCallback(() => {
-    if (typeof document !== "undefined" && document.fullscreenElement) {
+    if (isDocumentInFullscreen()) {
       intentionalFullscreenTransitionRef.current = true;
-      void document.exitFullscreen?.()
-        .catch(() => {})
-        .finally(() => {
-          window.setTimeout(() => {
-            intentionalFullscreenTransitionRef.current = false;
-          }, 300);
-        });
+      void exitBrowserFullscreen().finally(() => {
+        window.setTimeout(() => {
+          intentionalFullscreenTransitionRef.current = false;
+        }, 300);
+      });
     }
   }, []);
 
@@ -656,11 +659,43 @@ export default function OnlineTestEngine({
       persistAttemptSnapshot();
     };
 
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      persistAttemptSnapshot();
+      if (!submissionInFlightRef.current) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    };
+
+    // Guard browser / Android PWA Back button during an active exam
+    try {
+      window.history.pushState(
+        { decExamGuard: attemptIdRef.current },
+        "",
+        window.location.href
+      );
+    } catch {}
+
+    const handlePopState = () => {
+      if (!examStartedRef.current || submissionInFlightRef.current) return;
+      try {
+        window.history.pushState(
+          { decExamGuard: attemptIdRef.current },
+          "",
+          window.location.href
+        );
+      } catch {}
+      recordViolation("Attempted back navigation during active test");
+    };
+
     document.addEventListener("fullscreenchange", handleFullscreenChange);
+    document.addEventListener("webkitfullscreenchange", handleFullscreenChange);
     document.addEventListener("visibilitychange", handleVisibilityChange);
     window.addEventListener("blur", handleWindowBlur);
     window.addEventListener("focus", handleWindowFocus);
     window.addEventListener("pagehide", handlePageHide);
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    window.addEventListener("popstate", handlePopState);
 
     const capturePoll = window.setInterval(() => {
       const cap = detectActiveScreenCapture();
@@ -678,10 +713,16 @@ export default function OnlineTestEngine({
       }
       window.clearInterval(capturePoll);
       document.removeEventListener("fullscreenchange", handleFullscreenChange);
+      document.removeEventListener(
+        "webkitfullscreenchange",
+        handleFullscreenChange
+      );
       document.removeEventListener("visibilitychange", handleVisibilityChange);
       window.removeEventListener("blur", handleWindowBlur);
       window.removeEventListener("focus", handleWindowFocus);
       window.removeEventListener("pagehide", handlePageHide);
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+      window.removeEventListener("popstate", handlePopState);
     };
   }, [
     examStarted,
