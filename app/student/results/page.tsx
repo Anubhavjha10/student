@@ -10,6 +10,7 @@ import {
   Clock,
   Eye,
   Printer,
+  ShieldAlert,
   Target,
   X,
 } from "lucide-react";
@@ -185,9 +186,19 @@ export default function StudentResultsPage() {
                 {results.map((r) => (
                   <div key={r.id} className="p-4 space-y-3">
                     <div className="flex items-start justify-between gap-2">
-                      <h3 className="text-sm font-bold text-[#0B1C39]">
-                        {r.testTitle}
-                      </h3>
+                      <div className="space-y-1">
+                        <h3 className="text-sm font-bold text-[#0B1C39]">
+                          {r.testTitle}
+                        </h3>
+                        {r.securityStatus === "Cheating Detected" && (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">
+                            <ShieldAlert className="w-3 h-3" />
+                            <span>
+                              Cheating Detected ({r.cheatingAttempts ?? 3}/3)
+                            </span>
+                          </span>
+                        )}
+                      </div>
                       <span className="text-xs font-extrabold text-[#0D5EF4] bg-[#EFF7FF] px-2.5 py-1 rounded-full shrink-0">
                         {r.score}/{r.maxMarks}
                       </span>
@@ -252,7 +263,15 @@ export default function StudentResultsPage() {
                     {results.map((r) => (
                       <tr key={r.id} className="hover:bg-[#FAFCFF]">
                         <td className="py-4 px-5 font-bold text-[#0B1C39]">
-                          {r.testTitle}
+                          <div>{r.testTitle}</div>
+                          {r.securityStatus === "Cheating Detected" && (
+                            <span className="mt-1 inline-flex items-center gap-1 text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">
+                              <ShieldAlert className="w-3 h-3" />
+                              <span>
+                                Cheating Detected ({r.cheatingAttempts ?? 3}/3)
+                              </span>
+                            </span>
+                          )}
                         </td>
                         <td className="py-4 px-5 font-extrabold text-[#0D5EF4]">
                           {r.score} / {r.maxMarks}
@@ -351,6 +370,29 @@ export default function StudentResultsPage() {
                 <div className="text-xs text-[#5C6B7F]">Time</div>
               </div>
             </div>
+
+            {selectedResult.securityStatus === "Cheating Detected" && (
+              <div
+                data-testid="results-modal-cheating-summary"
+                className="rounded-2xl bg-rose-50 border border-rose-200 p-4 space-y-2 text-xs text-rose-900"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 font-extrabold text-rose-700">
+                  <span className="inline-flex items-center gap-1.5">
+                    <ShieldAlert className="w-4 h-4" />
+                    <span>Status: Cheating Detected</span>
+                  </span>
+                  <span>
+                    Cheating Attempts: {selectedResult.cheatingAttempts ?? 3}/3
+                  </span>
+                </div>
+                {selectedResult.finalViolationReason && (
+                  <p>
+                    <strong>Final Violation Reason:</strong>{" "}
+                    {selectedResult.finalViolationReason}
+                  </p>
+                )}
+              </div>
+            )}
 
             {selectedResult.evaluations.length === 0 ? (
               <div className="rounded-xl bg-[#FAFCFF] border border-slate-200 p-5 text-sm text-[#5C6B7F]">

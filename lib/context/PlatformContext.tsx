@@ -8,10 +8,13 @@ import type {
   Course,
   CourseMainCategory,
   CoursePackage,
+  ExamSecurityStatus,
+  ExamSecurityViolation,
   Inquiry,
   Order,
   OrderItem,
   PlatformNotification,
+  PublicTestQuestion,
   StreamType,
   StudentProfile,
   TestPaper,
@@ -21,6 +24,13 @@ import type {
   User,
   WebsiteContentConfig,
 } from "@/lib/types/platform";
+import {
+  enqueuePendingOfflineSubmission,
+  loadPendingOfflineSubmissions,
+  mergeSecurityMetadataIntoResult,
+  removePendingOfflineSubmission,
+  saveResultSecurityMetadata,
+} from "@/lib/utils/exam-security";
 import {
   DEFAULT_WEBSITE_CONTENT,
   EMPTY_COURSE_SUBCATEGORIES,
@@ -258,6 +268,16 @@ interface PlatformContextValue {
     testPaperId: string;
     answers: Record<string, number | null>;
     timeTakenSeconds: number;
+    attemptId?: string;
+    securityMetadata?: {
+      securityStatus: ExamSecurityStatus;
+      cheatingAttempts: number;
+      finalViolationReason: string;
+      autoSubmittedBySecurity: boolean;
+      violations: ExamSecurityViolation[];
+    };
+    paperFallback?: TestPaper;
+    publicQuestionsFallback?: PublicTestQuestion[];
   }) => Promise<TestResult | null>;
   isItemPurchased: (
     itemType: OrderItem["itemType"],
@@ -517,7 +537,11 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
 
       try {
         const myResults = await getMyTestResultsApi();
-        setResults(myResults.map(mapBackendTestResultToFrontend));
+        setResults(
+          myResults
+            .map(mapBackendTestResultToFrontend)
+            .map(mergeSecurityMetadataIntoResult)
+        );
       } catch {
         // Ignore if results unavailable
       }
@@ -920,6 +944,57 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
 
     void hydrateAuth();
 
+    const handleOnline = async () => {
+      const pending = loadPendingOfflineSubmissions();
+      if (pending.length === 0) return;
+      for (const item of pending) {
+        if (!UUID_REGEX.test(item.testPaperId)) {
+          removePendingOfflineSubmission(item.attemptId);
+          continue;
+        }
+        try {
+          const synced = await submitTestAttemptApi(item.testPaperId, {
+            answers: item.answers,
+            timeTakenSeconds: item.timeTakenSeconds,
+          });
+          const mapped = mapBackendTestResultToFrontend(synced);
+          if (item.securityMetadata) {
+            saveResultSecurityMetadata({
+              resultId: mapped.id,
+              attemptId: mapped.attemptId,
+              studentId: item.studentId,
+              testPaperId: item.testPaperId,
+              testTitle: mapped.testTitle,
+              submittedAt: mapped.submittedAt,
+              securityStatus: item.securityMetadata.securityStatus,
+              cheatingAttempts: item.securityMetadata.cheatingAttempts,
+              finalViolationReason: item.securityMetadata.finalViolationReason,
+              autoSubmittedBySecurity:
+                item.securityMetadata.autoSubmittedBySecurity,
+              violations: item.securityMetadata.violations,
+              syncedToBackend: true,
+            });
+          }
+          removePendingOfflineSubmission(item.attemptId);
+        } catch {
+          // Keep in queue for next connectivity check
+        }
+      }
+      try {
+        const refreshed = await getMyTestResultsApi();
+        if (active) {
+          setResults(
+            refreshed
+              .map(mapBackendTestResultToFrontend)
+              .map(mergeSecurityMetadataIntoResult)
+          );
+        }
+      } catch {}
+    };
+
+    window.addEventListener("online", handleOnline);
+    void handleOnline();
+
     const handleAuthChanged = () => {
       const updated = getStoredAuthSession();
       if (!updated) {
@@ -932,6 +1007,7 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
     window.addEventListener(AUTH_CHANGED_EVENT, handleAuthChanged);
     return () => {
       active = false;
+      window.removeEventListener("online", handleOnline);
       window.removeEventListener(AUTH_CHANGED_EVENT, handleAuthChanged);
     };
   }, [applyAuthenticatedUser, syncUserWorkspace]);
@@ -1273,29 +1349,103 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
     testPaperId,
     answers,
     timeTakenSeconds,
+    attemptId,
+    securityMetadata,
+    paperFallback,
+    publicQuestionsFallback,
   }) => {
-    if (UUID_REGEX.test(testPaperId)) {
-      const serverRes = await submitTestAttemptApi(testPaperId, {
-        answers,
-        timeTakenSeconds,
+    const studentUid = currentUser?.id ?? studentProfile.userId ?? "guest";
+    const resolvedAttemptId = attemptId || `att-${Date.now()}`;
+
+    const attachAndPersistSecurity = (base: TestResult): TestResult => {
+      if (!securityMetadata) return base;
+      const enriched: TestResult = {
+        ...base,
+        securityStatus: securityMetadata.securityStatus,
+        cheatingAttempts: securityMetadata.cheatingAttempts,
+        finalViolationReason: securityMetadata.finalViolationReason,
+        autoSubmittedBySecurity: securityMetadata.autoSubmittedBySecurity,
+        violations: securityMetadata.violations,
+      };
+      saveResultSecurityMetadata({
+        resultId: enriched.id,
+        attemptId: enriched.attemptId,
+        studentId: studentUid,
+        testPaperId,
+        testTitle: enriched.testTitle,
+        submittedAt: enriched.submittedAt,
+        securityStatus: securityMetadata.securityStatus,
+        cheatingAttempts: securityMetadata.cheatingAttempts,
+        finalViolationReason: securityMetadata.finalViolationReason,
+        autoSubmittedBySecurity: securityMetadata.autoSubmittedBySecurity,
+        violations: securityMetadata.violations,
+        syncedToBackend: UUID_REGEX.test(testPaperId),
       });
-      const mapped = mapBackendTestResultToFrontend(serverRes);
-      setResults((prev) => [mapped, ...prev]);
-      return mapped;
+      return enriched;
+    };
+
+    if (UUID_REGEX.test(testPaperId)) {
+      try {
+        const serverRes = await submitTestAttemptApi(testPaperId, {
+          answers,
+          timeTakenSeconds,
+        });
+        const mapped = attachAndPersistSecurity(
+          mapBackendTestResultToFrontend(serverRes)
+        );
+        setResults((prev) => [mapped, ...prev]);
+        return mapped;
+      } catch {
+        // Network interruption fallback: queue for background sync and return local evaluation/locked result
+        enqueuePendingOfflineSubmission({
+          attemptId: resolvedAttemptId,
+          studentId: studentUid,
+          testPaperId,
+          answers,
+          timeTakenSeconds,
+          securityMetadata,
+          queuedAt: new Date().toISOString(),
+        });
+
+        const paper =
+          testPapers.find((t) => t.id === testPaperId) ?? paperFallback;
+        const offlineResult: TestResult = attachAndPersistSecurity({
+          id: `res-offline-${resolvedAttemptId}`,
+          attemptId: resolvedAttemptId,
+          studentId: studentUid,
+          testPaperId,
+          testTitle: paper?.title ?? "Mock Test",
+          examCategory: paper?.examCategory ?? "Exam",
+          score: 0,
+          maxMarks: paper?.maxMarks ?? (publicQuestionsFallback?.reduce((s, q) => s + q.marks, 0) || 0),
+          correctCount: 0,
+          incorrectCount: 0,
+          unansweredCount: publicQuestionsFallback?.length ?? paper?.totalQuestions ?? 0,
+          accuracyPercentage: 0,
+          timeTakenSeconds,
+          submittedAt: new Date().toISOString().split("T")[0],
+          evaluations: [],
+        });
+        setResults((prev) => [offlineResult, ...prev]);
+        return offlineResult;
+      }
     }
 
-    const paper = testPapers.find((t) => t.id === testPaperId);
+    const paper = testPapers.find((t) => t.id === testPaperId) ?? paperFallback;
     if (!paper) return null;
     const paperQuestions = paper.questionIds
       .map((qid) => questions.find((q) => q.id === qid))
       .filter((q): q is TestQuestion => Boolean(q));
 
-    const result = gradeTestSubmission({
-      studentId: currentUser?.id ?? studentProfile.userId,
-      testPaper: paper,
-      questions: paperQuestions,
-      answers,
-      timeTakenSeconds,
+    const result = attachAndPersistSecurity({
+      ...gradeTestSubmission({
+        studentId: studentUid,
+        testPaper: paper,
+        questions: paperQuestions,
+        answers,
+        timeTakenSeconds,
+      }),
+      attemptId: resolvedAttemptId,
     });
     setResults((prev) => [result, ...prev]);
     return result;

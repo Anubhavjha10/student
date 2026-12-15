@@ -187,6 +187,16 @@ export interface TestSeriesBundle {
   isPublished: boolean;
 }
 
+export type ExamSecurityStatus = "Completed" | "Cheating Detected";
+
+export interface ExamSecurityViolation {
+  violationNumber: number;
+  reason: string;
+  timestamp: string;
+  returnedWithinGrace: boolean;
+  autoSubmitted: boolean;
+}
+
 export interface TestAttempt {
   id: string;
   studentId: string;
@@ -196,6 +206,11 @@ export interface TestAttempt {
   submittedAt: string;
   timeTakenSeconds: number;
   answers: Record<string, number | null>;
+  securityStatus?: ExamSecurityStatus;
+  cheatingAttempts?: number;
+  finalViolationReason?: string;
+  autoSubmittedBySecurity?: boolean;
+  violations?: ExamSecurityViolation[];
 }
 
 export interface QuestionEvaluation {
@@ -227,6 +242,11 @@ export interface TestResult {
   timeTakenSeconds: number;
   submittedAt: string;
   evaluations: QuestionEvaluation[];
+  securityStatus?: ExamSecurityStatus;
+  cheatingAttempts?: number;
+  finalViolationReason?: string;
+  autoSubmittedBySecurity?: boolean;
+  violations?: ExamSecurityViolation[];
 }
 
 export type OrderStatus =

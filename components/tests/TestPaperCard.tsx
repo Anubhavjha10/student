@@ -155,7 +155,7 @@ export default function TestPaperCard({ test }: { test: TestPaper }) {
       <div className="px-5 sm:px-6 pb-5 pt-3 border-t border-slate-100 flex items-center gap-2.5 bg-[#FCFDFF]">
         {unlocked ? (
           <Link
-            href={`/test-papers/${test.slug}`}
+            href={`/student/test-papers/${test.slug}`}
             className="w-full inline-flex items-center justify-center gap-2 bg-[#0D5EF4] hover:bg-[#0A4BD0] text-white text-xs sm:text-sm font-bold py-2.5 px-4 rounded-xl shadow-xs transition-colors"
           >
             <PlayCircle className="w-4 h-4" />
