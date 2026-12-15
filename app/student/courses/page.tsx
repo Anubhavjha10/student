@@ -102,7 +102,7 @@ export default function StudentCoursesPage() {
         <div className="space-y-5">
           <div className="bg-white rounded-2xl border border-slate-200/85 p-4 sm:p-5 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
-              {(["All", "Engineering", "Medical", "Technical"] as const).map(
+              {(["All", "Engineering", "Medical"] as const).map(
                 (tab) => (
                   <button
                     key={tab}

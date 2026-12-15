@@ -16,7 +16,7 @@ export default function StudentInquiriesPage() {
   const [showCreateModal, setShowCreateModal] = useState(false);
 
   const [appType, setAppType] = useState<
-    "Engineering" | "Medical" | "Technical" | "General"
+    "Engineering" | "Medical" | "General"
   >("Engineering");
   const [selectedCourse, setSelectedCourse] = useState(
     "JEE Main Strategic Preparation & Rank Booster"
@@ -79,7 +79,7 @@ export default function StudentInquiriesPage() {
           <EmptyState
             icon={MessageSquarePlus}
             title="No inquiries submitted yet"
-            description="Submit an admission, course, or certification inquiry and our counselors will follow up with you."
+            description="Submit an admission or course inquiry and our counselors will follow up with you."
             action={{
               label: "New Admission Inquiry",
               onClick: () => setShowCreateModal(true),
@@ -280,7 +280,6 @@ export default function StudentInquiriesPage() {
                     e.target.value as
                       | "Engineering"
                       | "Medical"
-                      | "Technical"
                       | "General"
                   )
                 }
@@ -288,7 +287,6 @@ export default function StudentInquiriesPage() {
               >
                 <option value="Engineering">Engineering</option>
                 <option value="Medical">Medical</option>
-                <option value="Technical">Technical</option>
                 <option value="General">General</option>
               </select>
             </div>

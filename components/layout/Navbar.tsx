@@ -22,11 +22,6 @@ const SERVICE_DROPDOWN_LINKS = [
     description: "NEET-UG, MCC, State & AYUSH Counseling",
   },
   {
-    label: "Technical Certifications",
-    href: "/technical-certifications",
-    description: "Python AI, Java, MATLAB, Superlog & GenAI",
-  },
-  {
     label: "Courses & Packages",
     href: "/courses",
     description: "Preparation tracks & bundled programs",
@@ -58,8 +53,7 @@ export default function Navbar() {
 
   const isServiceRoute =
     pathname === "/engineering-admissions" ||
-    pathname === "/medical-admissions" ||
-    pathname === "/technical-certifications";
+    pathname === "/medical-admissions";
 
   return (
     <header

@@ -35,7 +35,6 @@ export const metadata: Metadata = {
     "JEE Mock Tests",
     "NEET Mock Tests",
     "Student Admission Tracking",
-    "Technical Certifications",
   ],
   applicationName: "DualEdge Careers",
   manifest: "/manifest.webmanifest",

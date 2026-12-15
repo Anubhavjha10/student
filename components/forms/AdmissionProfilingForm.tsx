@@ -193,15 +193,6 @@ const ADMISSION_PACKAGES = [
   "Course & Branch Mapping",
 ];
 
-const CERTIFICATION_OPTIONS = [
-  "Python for AI & ML",
-  "Core & Advanced Java",
-  "MATLAB Computation",
-  "Superlog / Hardware",
-  "Applied AI & GenAI",
-  "All 5 Fast-Track Pack",
-];
-
 const TARGET_SEGMENTS = [
   "Top Government Only",
   "Top Private / Deemed",
@@ -1224,34 +1215,6 @@ export default function AdmissionProfilingForm({
             </div>
 
             <div className="pt-2">
-              <h3 className="text-base font-bold text-[#0B1C39] mb-3">
-                Pre-College Technical Certifications
-              </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-                {CERTIFICATION_OPTIONS.map((cert) => {
-                  const checked = formData.technicalCertifications.includes(cert);
-                  return (
-                    <label
-                      key={cert}
-                      className={`flex items-center gap-3 rounded-xl border px-4 py-3.5 text-sm font-semibold cursor-pointer transition-all ${
-                        checked
-                          ? "bg-[#EFF7FF] border-[#0D5EF4] text-[#0D5EF4]"
-                          : "bg-[#F3F6FA] border-slate-200 text-[#0B1C39] hover:border-slate-300"
-                      }`}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() =>
-                          toggleArrayOption("technicalCertifications", cert)
-                        }
-                        className="w-4 h-4 accent-[#0D5EF4]"
-                      />
-                      <span>{cert}</span>
-                    </label>
-                  );
-                })}
-              </div>
             </div>
           </section>
         )}
@@ -1569,12 +1532,6 @@ export default function AdmissionProfilingForm({
                   <strong className="text-[#5C6B7F]">Packages:</strong>{" "}
                   {formData.admissionPackages.length > 0
                     ? formData.admissionPackages.join(", ")
-                    : "None selected"}
-                </p>
-                <p>
-                  <strong className="text-[#5C6B7F]">Certifications:</strong>{" "}
-                  {formData.technicalCertifications.length > 0
-                    ? formData.technicalCertifications.join(", ")
                     : "None selected"}
                 </p>
                 <p>

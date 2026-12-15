@@ -269,7 +269,7 @@ export default function StudentApplyPage() {
       stream: data.stream,
       targetExams,
       packages: data.admissionPackages,
-      certifications: data.technicalCertifications,
+      certifications: [],
       targetSegment: data.targetSegment,
       annualFeeBudget: data.annualFeeBudget,
       notes: `10th: ${data.tenthPercentage}% | 12th: ${data.twelfthPercentage || "Appearing"} | Domicile: ${data.domicileState}`,

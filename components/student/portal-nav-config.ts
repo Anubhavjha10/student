@@ -128,12 +128,6 @@ export const PORTAL_MORE_ITEMS: MoreNavItem[] = [
     description: "Payments, receipts & status",
   },
   {
-    label: "Certificates",
-    href: "/student/certificates",
-    icon: Award,
-    description: "Technical track completion records",
-  },
-  {
     label: "Notifications",
     href: "/student/notifications",
     icon: Bell,
