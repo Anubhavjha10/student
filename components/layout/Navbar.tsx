@@ -8,7 +8,7 @@ import { ChevronDown, Menu, Phone, X, ArrowRight } from "lucide-react";
 import { BRAND, NAV_ITEMS } from "@/lib/site-data";
 import { mainSiteHref } from "@/lib/config/portal-config";
 
-const PORTAL_LOCAL_PATHS = new Set(["/courses", "/test-papers", "/login"]);
+const PORTAL_LOCAL_PATHS = new Set(["/test-papers", "/login"]);
 
 const SERVICE_DROPDOWN_LINKS = [
   {
@@ -22,11 +22,6 @@ const SERVICE_DROPDOWN_LINKS = [
     description: "NEET-UG, MCC, State & AYUSH Counseling",
   },
   {
-    label: "Courses & Packages",
-    href: "/courses",
-    description: "Preparation tracks & bundled programs",
-  },
-  {
     label: "Test Papers & Mock Tests",
     href: "/test-papers",
     description: "Free diagnostic & exam-ready mock papers",
@@ -34,7 +29,7 @@ const SERVICE_DROPDOWN_LINKS = [
   {
     label: "Student Portal Login",
     href: "/login",
-    description: "Track admissions, courses & test results",
+    description: "Track admissions & test results",
   },
 ];
 
@@ -283,17 +278,6 @@ export default function Navbar() {
                 </a>
               );
             })}
-            <Link
-              href="/courses"
-              onClick={() => setMobileOpen(false)}
-              className={`flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-semibold transition-colors ${
-                pathname.startsWith("/courses")
-                  ? "bg-[#EFF7FF] text-[#0D5EF4]"
-                  : "text-[#0B1C39] hover:bg-slate-50"
-              }`}
-            >
-              <span>Courses &amp; Packages</span>
-            </Link>
             <Link
               href="/test-papers"
               onClick={() => setMobileOpen(false)}

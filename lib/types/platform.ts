@@ -96,35 +96,13 @@ export interface Inquiry {
   internalNotes?: string;
 }
 
-export type CourseMainCategory = "Engineering" | "Medical" | "Technical";
-
-export interface Course {
-  id: string;
-  slug: string;
-  title: string;
-  category: CourseMainCategory;
-  subCategory: string;
-  shortDescription: string;
-  overview: string;
-  thumbnail: string;
-  duration: string;
-  includedSubjects: string[];
-  syllabus: string[];
-  learningOutcomes: string[];
-  testPapersCount: number;
-  originalPrice: number;
-  discountedPrice: number;
-  isFeatured: boolean;
-  isPublished: boolean;
-  isArchived?: boolean;
-}
+export type CourseMainCategory = "Engineering" | "Medical" | "Other";
 
 export interface CoursePackage {
   id: string;
   title: string;
   category: CourseMainCategory | "All";
   description: string;
-  includedCourseIds: string[];
   includedTestIds: string[];
   duration: string;
   originalPrice: number;

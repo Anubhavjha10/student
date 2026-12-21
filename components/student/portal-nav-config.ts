@@ -3,7 +3,6 @@ import {
   Award,
   BarChart3,
   Bell,
-  BookOpen,
   ClipboardList,
   FileCheck2,
   FileQuestion,
@@ -41,11 +40,6 @@ export const DESKTOP_PRIMARY_NAV: PortalNavItem[] = [
     icon: PlayCircle,
   },
   {
-    label: "Courses",
-    href: "/student/courses",
-    icon: BookOpen,
-  },
-  {
     label: "Results",
     href: "/student/results",
     icon: BarChart3,
@@ -69,11 +63,6 @@ export const MOBILE_BOTTOM_NAV: PortalNavItem[] = [
     href: "/student/test-papers",
     icon: FileQuestion,
     matchPrefixes: ["/student/test-papers", "/student/my-tests"],
-  },
-  {
-    label: "Courses",
-    href: "/student/courses",
-    icon: BookOpen,
   },
   {
     label: "Results",
@@ -166,12 +155,6 @@ export const PORTAL_SEARCH_ROUTES: SearchableRoute[] = [
     category: "Mock Tests",
     href: "/student/my-tests",
     keywords: ["unlocked", "purchased", "attempt", "cbt", "my tests"],
-  },
-  {
-    label: "Courses & Packages",
-    category: "Learning",
-    href: "/student/courses",
-    keywords: ["courses", "packages", "enrolled", "syllabus"],
   },
   {
     label: "My Results & Analytics",

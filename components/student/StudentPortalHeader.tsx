@@ -21,7 +21,7 @@ function getInitials(name: string): string {
 
 export default function StudentPortalHeader() {
   const router = useRouter();
-  const { currentUser, studentProfile, courses, testPapers } = usePlatform();
+  const { currentUser, studentProfile, testPapers } = usePlatform();
   const [query, setQuery] = useState("");
   const [searchFocused, setSearchFocused] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
@@ -77,25 +77,8 @@ export default function StudentPortalHeader() {
         href: "/student/test-papers",
       }));
 
-    const courseMatches = courses
-      .filter(
-        (c) =>
-          c.isPublished &&
-          !c.isArchived &&
-          (c.title.toLowerCase().includes(q) ||
-            c.category.toLowerCase().includes(q) ||
-            c.subCategory.toLowerCase().includes(q))
-      )
-      .slice(0, 3)
-      .map((c) => ({
-        id: `course-${c.id}`,
-        title: c.title,
-        subtitle: `Course • ${c.category}`,
-        href: "/student/courses",
-      }));
-
-    return [...routeMatches, ...testMatches, ...courseMatches].slice(0, 7);
-  }, [courses, query, testPapers]);
+    return [...routeMatches, ...testMatches].slice(0, 7);
+  }, [query, testPapers]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -155,7 +138,7 @@ export default function StudentPortalHeader() {
                   setSearchFocused(true);
                 }}
                 placeholder="Search anything..."
-                aria-label="Search portal sections, courses, or test papers"
+                aria-label="Search portal sections or test papers"
                 className="w-full rounded-full dec-glass-surface border focus:border-sky-400/60 pl-10 pr-9 py-2 text-xs xl:text-sm text-white placeholder:text-slate-300/80 focus:outline-none transition-colors"
               />
               {query && (
@@ -174,7 +157,7 @@ export default function StudentPortalHeader() {
               <div className="absolute left-0 right-0 mt-2 rounded-2xl bg-white text-[#0B1C39] border border-slate-200 shadow-[0_20px_50px_rgba(2,10,28,0.25)] overflow-hidden z-50">
                 {searchResults.length === 0 ? (
                   <div className="px-4 py-4 text-xs text-[#5C6B7F] text-center">
-                    No matching portal pages, tests, or courses found.
+                    No matching portal pages or tests found.
                   </div>
                 ) : (
                   <div className="divide-y divide-slate-100">

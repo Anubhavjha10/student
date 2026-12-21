@@ -5,8 +5,6 @@ import type {
   AdmissionApplication,
   ApplicationStatus,
   Coupon,
-  Course,
-  CourseMainCategory,
   CoursePackage,
   ExamSecurityStatus,
   ExamSecurityViolation,
@@ -33,7 +31,6 @@ import {
 } from "@/lib/utils/exam-security";
 import {
   DEFAULT_WEBSITE_CONTENT,
-  EMPTY_COURSE_SUBCATEGORIES,
   EMPTY_STUDENT_PROFILE,
   EMPTY_TEST_CATEGORIES,
 } from "@/lib/data/platform-defaults";
@@ -49,9 +46,9 @@ import {
   type AddAcademicRecordPayload,
   type BackendAcademicRecordResponse,
   type BackendApplicationServiceResponse,
-  type BackendCourseSubCategoryResponse,
   type BackendOrderResponse,
   type BackendStudentProfileResponse,
+  type BackendTestCategoryResponse,
   type BackendUserRole,
   type UpsertStudentProfilePayload,
   addAcademicRecordApi,
@@ -109,22 +106,17 @@ import {
   updateTestPaperApi,
   updateTestSeriesApi,
   upsertCouponApi,
-  addCourseSubCategoryApi,
+  addTestCategoryApi,
   createCoursePackageApi,
-  createTrainingCourseApi,
   deleteCouponApi,
   deleteCoursePackageApi,
-  deleteCourseSubCategoryApi,
-  deleteTrainingCourseApi,
+  deleteTestCategoryApi,
   getCoursePackagesApi,
-  getCourseSubCategoriesApi,
-  getTrainingCoursesApi,
+  getTestCategoriesApi,
   mapBackendCoursePackageToFrontend,
-  mapBackendSubCategoriesToRecord,
-  mapBackendTrainingCourseToFrontend,
+  mapBackendTestCategoriesToRecord,
   mapCourseMainCategoryFromBackend,
   updateCoursePackageApi,
-  updateTrainingCourseApi,
 } from "@/lib/services/platform-api";
 
 interface PlatformContextValue {
@@ -230,19 +222,10 @@ interface PlatformContextValue {
     >
   ) => void;
 
-  // Courses & Categories & Packages
-  courses: Course[];
-  courseSubCategories: Record<CourseMainCategory, string[]>;
-  addCourseSubCategory: (main: CourseMainCategory, name: string) => void;
-  deleteCourseSubCategory: (main: CourseMainCategory, name: string) => Promise<void>;
-  upsertCourse: (course: Course) => void;
-  upsertCourseAsync: (course: Course) => Promise<Course>;
-  deleteCourse: (id: string) => void;
-  deleteCourseAsync: (id: string) => Promise<void>;
+  // Packages
   packages: CoursePackage[];
   upsertPackage: (pkg: CoursePackage) => void;
   deletePackage: (id: string) => void;
-  enrolledCourseIds: string[];
 
   // Test Papers, Categories, Question Bank, Series & Results
   testPapers: TestPaper[];
@@ -343,15 +326,10 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
   >([]);
   const [applications, setApplications] = useState<AdmissionApplication[]>([]);
   const [inquiries, setInquiries] = useState<Inquiry[]>([]);
-  const [courses, setCourses] = useState<Course[]>([]);
-  const [courseSubCategories, setCourseSubCategories] = useState<
-    Record<CourseMainCategory, string[]>
-  >(EMPTY_COURSE_SUBCATEGORIES);
-  const [courseSubCategoryItems, setCourseSubCategoryItems] = useState<
-    BackendCourseSubCategoryResponse[]
-  >([]);
   const [packages, setPackages] = useState<CoursePackage[]>([]);
-  const [enrolledCourseIds, setEnrolledCourseIds] = useState<string[]>([]);
+  const [testCategoryItems, setTestCategoryItems] = useState<
+    BackendTestCategoryResponse[]
+  >([]);
   const [testPapers, setTestPapers] = useState<TestPaper[]>([]);
   const [testCategories, setTestCategories] = useState<{
     Engineering: string[];
@@ -469,9 +447,8 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
           qRes,
           papRes,
           serRes,
-          crsRes,
           pkgRes,
-          subCatRes,
+          testCatRes,
         ] = await Promise.allSettled([
           getEnquiriesApi(),
           getUsersByRoleApi("STUDENT"),
@@ -479,9 +456,8 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
           getQuestionsApi(),
           getTestPapersApi(true),
           getTestSeriesApi(true),
-          getTrainingCoursesApi(true),
           getCoursePackagesApi(true),
-          getCourseSubCategoriesApi(),
+          getTestCategoriesApi(),
         ]);
 
         if (enqRes.status === "fulfilled") {
@@ -503,37 +479,17 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
           setQuestions(qRes.value.map(mapBackendQuestionToFrontend));
         }
         if (papRes.status === "fulfilled") {
-          const mappedPapers = papRes.value.map(mapBackendTestPaperToFrontend);
-          setTestPapers(mappedPapers);
-          setTestCategories((prev) => {
-            const next = {
-              Engineering: [...prev.Engineering],
-              Medical: [...prev.Medical],
-              Other: [...prev.Other],
-            };
-            for (const p of mappedPapers) {
-              const cat = p.examCategory.trim();
-              if (cat && !next[p.mainCategory].includes(cat)) {
-                next[p.mainCategory].push(cat);
-              }
-            }
-            return next;
-          });
+          setTestPapers(papRes.value.map(mapBackendTestPaperToFrontend));
         }
         if (serRes.status === "fulfilled") {
           setTestSeries(serRes.value.map(mapBackendTestSeriesToFrontend));
         }
-        if (crsRes.status === "fulfilled") {
-          setCourses(crsRes.value.map(mapBackendTrainingCourseToFrontend));
-        }
         if (pkgRes.status === "fulfilled") {
           setPackages(pkgRes.value.map(mapBackendCoursePackageToFrontend));
         }
-        if (subCatRes.status === "fulfilled") {
-          setCourseSubCategoryItems(subCatRes.value);
-          setCourseSubCategories(
-            mapBackendSubCategoriesToRecord(subCatRes.value)
-          );
+        if (testCatRes.status === "fulfilled") {
+          setTestCategoryItems(testCatRes.value);
+          setTestCategories(mapBackendTestCategoriesToRecord(testCatRes.value));
         }
 
         await loadAdminOrdersInternal(mappedStudents);
@@ -908,49 +864,29 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
           services,
           pubPapers,
           pubSeries,
-          pubCourses,
           pubPackages,
-          pubSubCats,
+          pubTestCats,
         ] = await Promise.all([
           getApplicationServicesApi().catch(() => []),
           getTestPapersApi(false).catch(() => null),
           getTestSeriesApi(false).catch(() => null),
-          getTrainingCoursesApi(false).catch(() => null),
           getCoursePackagesApi(false).catch(() => null),
-          getCourseSubCategoriesApi().catch(() => null),
+          getTestCategoriesApi().catch(() => null),
         ]);
         if (active) {
           setApplicationServices(services.filter((s) => s.isActive));
           if (pubPapers) {
-            const mappedPubPapers = pubPapers.map(mapBackendTestPaperToFrontend);
-            setTestPapers(mappedPubPapers);
-            setTestCategories((prev) => {
-              const next = {
-                Engineering: [...prev.Engineering],
-                Medical: [...prev.Medical],
-                Other: [...prev.Other],
-              };
-              for (const p of mappedPubPapers) {
-                const cat = p.examCategory.trim();
-                if (cat && !next[p.mainCategory].includes(cat)) {
-                  next[p.mainCategory].push(cat);
-                }
-              }
-              return next;
-            });
+            setTestPapers(pubPapers.map(mapBackendTestPaperToFrontend));
           }
           if (pubSeries) {
             setTestSeries(pubSeries.map(mapBackendTestSeriesToFrontend));
           }
-          if (pubCourses) {
-            setCourses(pubCourses.map(mapBackendTrainingCourseToFrontend));
-          }
           if (pubPackages) {
             setPackages(pubPackages.map(mapBackendCoursePackageToFrontend));
           }
-          if (pubSubCats) {
-            setCourseSubCategoryItems(pubSubCats);
-            setCourseSubCategories(mapBackendSubCategoriesToRecord(pubSubCats));
+          if (pubTestCats) {
+            setTestCategoryItems(pubTestCats);
+            setTestCategories(mapBackendTestCategoriesToRecord(pubTestCats));
           }
         }
       } catch {
@@ -1134,98 +1070,7 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  // Courses, Sub-Categories & Packages
-  const addCourseSubCategory = (main: CourseMainCategory, name: string) => {
-    const trimmed = name.trim();
-    if (!trimmed) return;
-    setCourseSubCategories((prev) => ({
-      ...prev,
-      [main]: prev[main].includes(trimmed) ? prev[main] : [...prev[main], trimmed],
-    }));
-    void addCourseSubCategoryApi(main, trimmed)
-      .then((created) => {
-        setCourseSubCategoryItems((prev) => [
-          ...prev.filter((i) => i.id !== created.id),
-          created,
-        ]);
-      })
-      .catch(() => {});
-  };
-
-  const deleteCourseSubCategory = async (
-    main: CourseMainCategory,
-    name: string
-  ): Promise<void> => {
-    const trimmed = name.trim();
-    if (!trimmed) return;
-    const match = courseSubCategoryItems.find(
-      (item) =>
-        mapCourseMainCategoryFromBackend(item.mainCategory) === main &&
-        item.name.trim().toLowerCase() === trimmed.toLowerCase()
-    );
-    if (match && UUID_REGEX.test(match.id)) {
-      await deleteCourseSubCategoryApi(match.id);
-      setCourseSubCategoryItems((prev) =>
-        prev.filter((item) => item.id !== match.id)
-      );
-    }
-    setCourseSubCategories((prev) => ({
-      ...prev,
-      [main]: prev[main].filter(
-        (sub) => sub.trim().toLowerCase() !== trimmed.toLowerCase()
-      ),
-    }));
-  };
-
-  const upsertCourseAsync = async (course: Course): Promise<Course> => {
-    const isUuid = UUID_REGEX.test(course.id);
-    if (course.subCategory.trim()) {
-      setCourseSubCategories((prev) => ({
-        ...prev,
-        [course.category]: prev[course.category].includes(course.subCategory.trim())
-          ? prev[course.category]
-          : [...prev[course.category], course.subCategory.trim()],
-      }));
-    }
-    setCourses((prev) => {
-      const exists = prev.some((c) => c.id === course.id);
-      if (exists) {
-        return prev.map((c) => (c.id === course.id ? course : c));
-      }
-      return [course, ...prev];
-    });
-    const saved = await (isUuid
-      ? updateTrainingCourseApi(course.id, course)
-      : createTrainingCourseApi(course));
-    const mapped = mapBackendTrainingCourseToFrontend(saved);
-    setCourses((prev) => [
-      mapped,
-      ...prev.filter((c) => c.id !== course.id && c.id !== mapped.id),
-    ]);
-    return mapped;
-  };
-
-  const upsertCourse = (course: Course) => {
-    void upsertCourseAsync(course).catch(() => {});
-  };
-
-  const deleteCourseAsync = async (id: string): Promise<void> => {
-    const previous = courses;
-    setCourses((prev) => prev.filter((c) => c.id !== id));
-    if (UUID_REGEX.test(id)) {
-      try {
-        await deleteTrainingCourseApi(id);
-      } catch (err) {
-        setCourses(previous);
-        throw err;
-      }
-    }
-  };
-
-  const deleteCourse = (id: string) => {
-    void deleteCourseAsync(id).catch(() => {});
-  };
-
+  // Packages
   const upsertPackage = (pkg: CoursePackage) => {
     const isUuid = UUID_REGEX.test(pkg.id);
     setPackages((prev) => {
@@ -1265,6 +1110,14 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
       ...prev,
       [main]: prev[main].includes(trimmed) ? prev[main] : [...prev[main], trimmed],
     }));
+    void addTestCategoryApi(main, trimmed)
+      .then((created) => {
+        setTestCategoryItems((prev) => [
+          ...prev.filter((i) => i.id !== created.id),
+          created,
+        ]);
+      })
+      .catch(() => {});
   };
 
   const deleteTestCategory = (
@@ -1273,6 +1126,20 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
   ) => {
     const trimmed = name.trim();
     if (!trimmed) return;
+    const match = testCategoryItems.find(
+      (item) =>
+        mapCourseMainCategoryFromBackend(item.mainCategory) === main &&
+        item.name.trim().toLowerCase() === trimmed.toLowerCase()
+    );
+    if (match && UUID_REGEX.test(match.id)) {
+      void deleteTestCategoryApi(match.id)
+        .then(() => {
+          setTestCategoryItems((prev) =>
+            prev.filter((item) => item.id !== match.id)
+          );
+        })
+        .catch(() => {});
+    }
     setTestCategories((prev) => ({
       ...prev,
       [main]: prev[main].filter(
@@ -1283,16 +1150,6 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
 
   const upsertTestPaperAsync = async (test: TestPaper): Promise<TestPaper> => {
     const isUuid = UUID_REGEX.test(test.id);
-    if (test.examCategory.trim()) {
-      setTestCategories((prev) => ({
-        ...prev,
-        [test.mainCategory]: prev[test.mainCategory].includes(
-          test.examCategory.trim()
-        )
-          ? prev[test.mainCategory]
-          : [...prev[test.mainCategory], test.examCategory.trim()],
-      }));
-    }
     setTestPapers((prev) => {
       const exists = prev.some((t) => t.id === test.id);
       if (exists) return prev.map((t) => (t.id === test.id ? test : t));
@@ -1534,11 +1391,6 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
             }
           }
 
-          if (itemType === "course" && it.itemType === "package") {
-            const pkg = packages.find((p) => p.id === it.id);
-            return Boolean(pkg?.includedCourseIds.includes(id));
-          }
-
           return false;
         });
       });
@@ -1645,33 +1497,6 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
     }
     void upsertCouponAsync(coupon).catch(() => {});
   };
-
-  // Keep enrolledCourseIds synced cleanly with verified paid backend orders
-  useEffect(() => {
-    if (!currentUser || currentUser.role !== "student") {
-      setEnrolledCourseIds([]);
-      return;
-    }
-    const unlocked: string[] = [];
-    for (const ord of orders) {
-      if (
-        ord.studentId !== currentUser.id ||
-        ord.status !== "Payment Successful" ||
-        !ord.payment.verifiedByBackend
-      ) {
-        continue;
-      }
-      for (const item of ord.items) {
-        if (item.itemType === "course") {
-          unlocked.push(item.id);
-        } else if (item.itemType === "package") {
-          const pkg = packages.find((p) => p.id === item.id);
-          if (pkg) unlocked.push(...pkg.includedCourseIds);
-        }
-      }
-    }
-    setEnrolledCourseIds(Array.from(new Set(unlocked)));
-  }, [orders, currentUser, packages]);
 
   const refreshStudentOrders: PlatformContextValue["refreshStudentOrders"] =
     async (matchOrderId?: string) => {
@@ -1781,18 +1606,9 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
         submitEnquiryToBackend,
         refreshInquiries,
         updateInquiryAdmin,
-        courses,
-        courseSubCategories,
-        addCourseSubCategory,
-        deleteCourseSubCategory,
-        upsertCourse,
-        upsertCourseAsync,
-        deleteCourse,
-        deleteCourseAsync,
         packages,
         upsertPackage,
         deletePackage,
-        enrolledCourseIds,
         testPapers,
         testCategories,
         addTestCategory,

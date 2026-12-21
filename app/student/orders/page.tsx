@@ -52,8 +52,8 @@ export default function StudentOrdersPage() {
               compact
               icon={Receipt}
               title="No orders placed yet"
-              description="Your course enrollments and test paper purchases will appear here after checkout."
-              action={{ label: "Browse Courses", href: "/student/courses" }}
+              description="Your test paper and package purchases will appear here after checkout."
+              action={{ label: "Browse Test Papers", href: "/student/test-papers" }}
               className="border-0 rounded-none"
             />
           ) : (

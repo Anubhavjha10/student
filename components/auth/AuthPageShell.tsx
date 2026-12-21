@@ -200,14 +200,6 @@ export default function AuthPageShell({
               <ArrowRight className="w-3.5 h-3.5 text-[#0D5EF4]" />
             </a>
             <Link
-              href="/courses"
-              onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold hover:bg-slate-100"
-            >
-              <span>Courses &amp; Packages</span>
-              <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
-            </Link>
-            <Link
               href="/test-papers"
               onClick={() => setMobileMenuOpen(false)}
               className="flex items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold hover:bg-slate-100"

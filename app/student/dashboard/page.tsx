@@ -7,7 +7,6 @@ import {
   Award,
   BarChart3,
   Bell,
-  BookOpen,
   CheckCircle2,
   ClipboardList,
   Clock,
@@ -37,7 +36,6 @@ export default function StudentDashboardPage() {
     studentProfile,
     applications,
     inquiries,
-    enrolledCourseIds,
     testPapers,
     results,
     orders,
@@ -101,9 +99,9 @@ export default function StudentDashboardPage() {
       iconClass: "dec-quick-blue-icon",
     },
     {
-      title: "Browse Courses",
-      href: "/student/courses",
-      icon: BookOpen,
+      title: "Browse Test Papers",
+      href: "/student/test-papers",
+      icon: FileQuestion,
       cardClass: "dec-quick-emerald",
       iconClass: "dec-quick-emerald-icon",
     },
@@ -153,7 +151,7 @@ export default function StudentDashboardPage() {
   return (
     <StudentShell
       title="Student Dashboard"
-      subtitle="Overview of your mock tests, score analytics, courses, and admission milestones."
+      subtitle="Overview of your mock tests, score analytics, and admission milestones."
       hidePageHeader
     >
       {/* 1. FULL-BLEED MIDNIGHT-NAVY WELCOME HERO BANNER */}
@@ -218,11 +216,11 @@ export default function StudentDashboardPage() {
             accent="violet"
           />
           <DashboardStatCard
-            label="Enrolled Courses"
-            mobileLabel="Courses"
-            value={enrolledCourseIds.length}
-            icon={BookOpen}
-            href="/student/courses"
+            label="Test Papers Available"
+            mobileLabel="Test Papers"
+            value={publishedTests.length}
+            icon={FileQuestion}
+            href="/student/test-papers"
             accent="amber"
           />
         </div>
