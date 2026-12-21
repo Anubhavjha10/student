@@ -276,6 +276,7 @@ interface PlatformContextValue {
 
   // Cart, Checkout, Orders & Coupons
   cart: OrderItem[];
+  cartHydrated: boolean;
   addToCart: (item: OrderItem) => void;
   removeFromCart: (id: string) => void;
   clearCart: () => void;
@@ -1629,6 +1630,7 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
         isItemPurchased,
         isTestUnlocked,
         cart,
+        cartHydrated,
         addToCart,
         removeFromCart,
         clearCart,

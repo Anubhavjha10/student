@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   AlertCircle,
   ArrowRight,
@@ -21,10 +21,12 @@ import { usePlatform } from "@/lib/context/PlatformContext";
 import {
   createOrderApi,
   createRazorpayOrderApi,
+  getTestPaperDetailApi,
+  mapBackendTestPaperToFrontend,
   validateCouponApi,
   verifyRazorpayPaymentApi,
 } from "@/lib/services/platform-api";
-import type { Order } from "@/lib/types/platform";
+import type { Order, TestPaper } from "@/lib/types/platform";
 import { mainSiteHref } from "@/lib/config/portal-config";
 
 interface RazorpaySuccessPayload {
@@ -98,10 +100,16 @@ function loadRazorpayCheckoutScript(): Promise<boolean> {
   });
 }
 
-export default function CheckoutPage() {
+function CheckoutPageContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const addTestId = searchParams.get("addTestId")?.trim() || "";
+  const handledAddTestIdRef = useRef<string | null>(null);
+
   const {
     cart,
+    cartHydrated,
+    addToCart,
     removeFromCart,
     clearCart,
     coupons,
@@ -111,6 +119,7 @@ export default function CheckoutPage() {
     studentProfile,
     refreshStudentOrders,
     isItemPurchased,
+    testPapers,
   } = usePlatform();
 
   const [couponInput, setCouponInput] = useState("");
@@ -119,8 +128,92 @@ export default function CheckoutPage() {
   const [couponFeedback, setCouponFeedback] = useState("");
   const [validatingCoupon, setValidatingCoupon] = useState(false);
   const [checkoutError, setCheckoutError] = useState("");
+  const [addTestNotice, setAddTestNotice] = useState<{
+    type: "info" | "error";
+    message: string;
+  } | null>(null);
+  const [resolvingAddTest, setResolvingAddTest] = useState(Boolean(addTestId));
   const [isProcessing, setIsProcessing] = useState(false);
   const [createdOrder, setCreatedOrder] = useState<Order | null>(null);
+
+  useEffect(() => {
+    if (!addTestId || !cartHydrated) {
+      if (!addTestId) setResolvingAddTest(false);
+      return;
+    }
+    if (handledAddTestIdRef.current === addTestId) {
+      return;
+    }
+    handledAddTestIdRef.current = addTestId;
+
+    let cancelled = false;
+    const resolveAndAddTest = async () => {
+      setResolvingAddTest(true);
+      setAddTestNotice(null);
+      try {
+        let test: TestPaper | undefined = testPapers.find(
+          (t) => t.id === addTestId || t.slug === addTestId
+        );
+
+        if (!test) {
+          const detail = await getTestPaperDetailApi(addTestId);
+          test = mapBackendTestPaperToFrontend(detail.paper);
+        }
+
+        if (cancelled) return;
+
+        if (!test.isPublished || test.isArchived) {
+          setAddTestNotice({
+            type: "error",
+            message: "This test paper is no longer available for purchase.",
+          });
+          return;
+        }
+
+        const isPaid = !test.isFree || Number(test.price) > 0;
+        if (!isPaid) {
+          setAddTestNotice({
+            type: "info",
+            message: `"${test.title}" is a free test paper and does not require checkout.`,
+          });
+          return;
+        }
+
+        if (isItemPurchased("test_paper", test.id, test.title)) {
+          setAddTestNotice({
+            type: "info",
+            message: `You have already purchased "${test.title}". You can access it directly from My Tests.`,
+          });
+          return;
+        }
+
+        addToCart({
+          id: test.id,
+          itemType: "test_paper",
+          title: test.title,
+          price: Number(test.price),
+        });
+      } catch {
+        if (!cancelled) {
+          setAddTestNotice({
+            type: "error",
+            message:
+              "We could not find the requested test paper. Please browse available test papers below.",
+          });
+        }
+      } finally {
+        if (!cancelled) {
+          setResolvingAddTest(false);
+          router.replace("/checkout", { scroll: false });
+        }
+      }
+    };
+
+    void resolveAndAddTest();
+    return () => {
+      cancelled = true;
+    };
+  }, [addTestId, cartHydrated, testPapers, isItemPurchased, addToCart, router]);
 
   const subtotal = cart.reduce((sum, item) => sum + item.price, 0);
   const localMatch = appliedCouponCode
@@ -177,10 +270,12 @@ export default function CheckoutPage() {
   const handleRazorpayCheckout = async () => {
     if (cart.length === 0 || isProcessing) return;
     if (!currentUser || currentUser.role !== "student") {
+      if (!currentUser) {
+        router.push("/login?redirect=%2Fcheckout");
+        return;
+      }
       setCheckoutError(
-        currentUser?.role === "admin"
-          ? "Admin accounts cannot make purchases. Please switch to a Student account."
-          : "Please sign in or create a student account before paying so your purchased tests & courses stay linked to your account."
+        "Admin accounts cannot make purchases. Please switch to a Student account."
       );
       return;
     }
@@ -393,15 +488,38 @@ export default function CheckoutPage() {
                 </Link>
               </div>
             </div>
+          ) : resolvingAddTest || (addTestId && !cartHydrated) ? (
+            <div className="bg-white rounded-3xl border border-slate-200 p-12 text-center shadow-sm">
+              <Loader2 className="w-10 h-10 text-[#0D5EF4] animate-spin mx-auto mb-3" />
+              <h2 className="text-xl font-bold text-[#0B1C39]">
+                Adding Test Paper to Your Cart...
+              </h2>
+              <p className="mt-2 text-sm text-[#5C6B7F]">
+                Please wait a moment while we load your selected test paper.
+              </p>
+            </div>
           ) : cart.length === 0 ? (
             <div className="bg-white rounded-3xl border border-slate-200 p-12 text-center shadow-sm">
               <ShoppingBag className="w-12 h-12 text-slate-300 mx-auto mb-3" />
               <h2 className="text-xl font-bold text-[#0B1C39]">
                 Your Cart is Empty
               </h2>
-              <p className="mt-2 text-sm text-[#5C6B7F]">
-                Browse our Test Papers &amp; Packages to add items to checkout.
-              </p>
+              {addTestNotice ? (
+                <div
+                  className={`mt-3 mx-auto max-w-md rounded-xl border px-4 py-3 text-xs font-semibold flex items-start gap-2 text-left ${
+                    addTestNotice.type === "error"
+                      ? "bg-rose-50 border-rose-200 text-rose-700"
+                      : "bg-[#EFF7FF] border-blue-200 text-[#0B1C39]"
+                  }`}
+                >
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>{addTestNotice.message}</span>
+                </div>
+              ) : (
+                <p className="mt-2 text-sm text-[#5C6B7F]">
+                  Browse our Test Papers &amp; Packages to add items to checkout.
+                </p>
+              )}
               <div className="mt-6 flex flex-wrap justify-center gap-3">
                 <Link
                   href="/test-papers"
@@ -413,6 +531,18 @@ export default function CheckoutPage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+              {addTestNotice && (
+                <div
+                  className={`lg:col-span-12 rounded-2xl border px-4 py-3 text-xs font-semibold flex items-start gap-2 ${
+                    addTestNotice.type === "error"
+                      ? "bg-rose-50 border-rose-200 text-rose-700"
+                      : "bg-[#EFF7FF] border-blue-200 text-[#0B1C39]"
+                  }`}
+                >
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>{addTestNotice.message}</span>
+                </div>
+              )}
               {/* Left: Cart Items & Coupon */}
               <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm space-y-6">
                 <h2 className="text-xl font-bold text-[#0B1C39] pb-4 border-b border-slate-100">
@@ -654,5 +784,33 @@ export default function CheckoutPage() {
         </div>
       </section>
     </>
+  );
+}
+
+export default function CheckoutPage() {
+  return (
+    <Suspense
+      fallback={
+        <>
+          <PageBanner
+            title="Checkout"
+            breadcrumbLabel="Checkout"
+            subtitle="Complete your enrollment or test-paper purchase securely via Razorpay."
+          />
+          <section className="py-14 md:py-18 bg-[#FAFCFF]">
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="bg-white rounded-3xl border border-slate-200 p-12 text-center shadow-sm">
+                <Loader2 className="w-10 h-10 text-[#0D5EF4] animate-spin mx-auto mb-3" />
+                <h2 className="text-xl font-bold text-[#0B1C39]">
+                  Loading Checkout...
+                </h2>
+              </div>
+            </div>
+          </section>
+        </>
+      }
+    >
+      <CheckoutPageContent />
+    </Suspense>
   );
 }
